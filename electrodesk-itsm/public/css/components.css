@@ -382,7 +382,7 @@
 
 .data-table thead th {
   background-color: var(--bg-surface-subtle);
-  padding: 10px 14px;
+  padding: 10px 12px;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -393,7 +393,7 @@
 }
 
 .data-table tbody td {
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   vertical-align: middle;
@@ -415,7 +415,13 @@
 
 /* Celda de título en 1 línea + subtítulo tenue */
 .ticket-title-cell {
-  max-width: 420px;
+  max-width: 340px;
+}
+
+@media (max-width: 1520px) {
+  .ticket-title-cell {
+    max-width: 270px;
+  }
 }
 
 .ticket-title-main {
@@ -716,11 +722,11 @@ textarea.form-control {
 }
 
 .modal-body {
-  padding: 20px;
+  padding: 16px 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
   flex: 1 1 auto;
 }
 
