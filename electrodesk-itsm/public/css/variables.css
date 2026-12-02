@@ -1,131 +1,203 @@
 /**
- * ====================================================================
- * ELECTRODESK ITSM - DESIGN TOKENS & VARIABLES
+ * ============================================================================
+ * ELECTRODESK ITSM v2.0 — DESIGN TOKENS & TYPOGRAPHY (SELF-HOSTED)
  * Organización: Electro Dunas S.A.A.
- * Framework: Impeccable Design System v4.8 (Enterprise Grade)
- * ====================================================================
+ * Sistema Visual Operativo: Sobrio · Rejilla 8px · Radio 4px/6px · WCAG AA
+ * ============================================================================
  */
 
+/* ─── Tipografía Autoalojada: IBM Plex Sans (Latin + Latin-Ext) ────────── */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-ext-400.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-ext-500.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-500.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-ext-600.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-600.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-ext-700.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-700.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ─── Tipografía Monoespaciada: IBM Plex Mono (solo códigos y cifras) ───── */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-mono-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-mono-600.woff2') format('woff2');
+}
+
 :root {
-  /* ─── Identidad Corporativa: Electro Dunas S.A.A. ─────────────────── */
-  --color-brand-primary-900: #082142;
-  --color-brand-primary-800: #0c2b53;
-  --color-brand-primary-700: #0a3b74; /* Azul Institucional Primario */
-  --color-brand-primary-600: #124c94;
-  --color-brand-primary-500: #1d64bf;
-  --color-brand-primary-100: #ebf3fc;
-  --color-brand-primary-50:  #f4f8fe;
+  /* ─── Identidad Operativa (Sobria) ──────────────────────────────────── */
+  --accent:                #E05A1F; /* Único acento de acción principal */
+  --accent-hover:          #C44A16;
+  --accent-active:         #A93D10;
+  --accent-subtle:         #FDF2EC;
 
-  --color-brand-accent-800:  #a6390b;
-  --color-brand-accent-700:  #c44b15;
-  --color-brand-accent-600:  #e05a1f; /* Naranja Energía / Acento */
-  --color-brand-accent-500:  #f97316;
-  --color-brand-accent-100:  #ffedd5;
-  --color-brand-accent-50:   #fff7ed;
+  --brand-ink:             #0F253D; /* Azul pizarra sobrio institucional */
+  --brand-ink-hover:       #163354;
 
-  /* ─── Superficies y Lienzos (Neutrales) ──────────────────────────── */
-  --bg-canvas:        #f8fafc;
-  --bg-surface:       #ffffff;
-  --bg-surface-alt:   #f1f5f9;
-  --bg-surface-hover: #f8fafc;
-  --bg-sidebar:       #0c2b53;
-  --bg-sidebar-dark:  #082142;
+  /* ─── Lienzos y Superficies Neutrales ───────────────────────────────── */
+  --bg-canvas:             #F4F5F7;
+  --bg-surface:            #FFFFFF;
+  --bg-surface-subtle:     #F8F9FB;
+  --bg-surface-hover:      #F1F3F7;
 
-  --border-subtle:    #e2e8f0;
-  --border-strong:    #cbd5e1;
-  --border-focus:     #0a3b74;
+  /* Barra lateral operativa */
+  --sidebar-bg:            #0F1A2A;
+  --sidebar-surface:       #162337;
+  --sidebar-hover:         #1C2D45;
+  --sidebar-border:        #22334C;
+  --sidebar-text:          #C5D0DF;
+  --sidebar-text-muted:    #8294AC;
+  --sidebar-text-active:   #FFFFFF;
 
-  --text-primary:     #0f172a; /* Slate 900 */
-  --text-secondary:   #334155; /* Slate 700 */
-  --text-muted:       #64748b; /* Slate 500 */
-  --text-inverted:    #ffffff;
+  /* ─── Bordes (Separación 1px) ───────────────────────────────────────── */
+  --border-subtle:         #E2E6EC;
+  --border-strong:         #C7D0DC;
+  --border-focus:          #0F253D;
 
-  /* ─── Semáforos y Estados ITIL 4 ─────────────────────────────────── */
-  /* Verde: SLA Cumplido / Operacional */
-  --color-success:        #10b981;
-  --color-success-bg:     #ecfdf5;
-  --color-success-border: #a7f3d0;
-  --color-success-text:   #065f46;
+  /* ─── Jerarquía de Texto (WCAG AA+) ─────────────────────────────────── */
+  --text-primary:          #111827; /* Contraste 17.7:1 sobre #FFF */
+  --text-secondary:        #374151; /* Contraste 10.3:1 sobre #FFF */
+  --text-muted:            #596372; /* Contraste 5.9:1 sobre #FFF */
+  --text-inverted:         #FFFFFF;
 
-  /* Naranja: SLA en Riesgo (<= 2 horas) */
-  --color-warning:        #f59e0b;
-  --color-warning-bg:     #fffbeb;
-  --color-warning-border: #fde68a;
-  --color-warning-text:   #92400e;
+  /* ─── Semántica: Reservada para SLA y Prioridad ─────────────────────── */
+  --sla-ok:                #15803D;
+  --sla-ok-bar:            #16A34A;
+  --sla-ok-bg:             #F0FDF4;
+  --sla-ok-border:         #BBF7D0;
 
-  /* Rojo: SLA Vencido / Incidente Crítico P1 */
-  --color-danger:         #ef4444;
-  --color-danger-bg:      #fef2f2;
-  --color-danger-border:  #fecaca;
-  --color-danger-text:    #991b1b;
+  --sla-warn:              #B45309;
+  --sla-warn-bar:          #D97706;
+  --sla-warn-bg:           #FFFBEB;
+  --sla-warn-border:       #FDE68A;
 
-  /* Amarillo: SLA Pausado (Espera de Materiales / Usuario) */
-  --color-paused:         #eab308;
-  --color-paused-bg:      #fefce8;
-  --color-paused-border:  #fef08a;
-  --color-paused-text:    #854d0e;
+  --sla-breach:            #B91C1C;
+  --sla-breach-bar:        #DC2626;
+  --sla-breach-bg:         #FEF2F2;
+  --sla-breach-border:     #FECACA;
 
-  /* Azul: Informativo / Solicitudes Estándar */
-  --color-info:           #3b82f6;
-  --color-info-bg:        #eff6ff;
-  --color-info-border:    #bfdbfe;
-  --color-info-text:      #1e40af;
+  --sla-paused:            #475569;
+  --sla-paused-bar:        #64748B;
+  --sla-paused-bg:         #F1F5F9;
+  --sla-paused-border:     #CBD5E1;
 
-  /* ─── Prioridades ITIL 4 (P1 a P4) WCAG 2.1 AA/AAA Compliant ───────── */
-  --p1-text:   #991b1b; /* Ratio 6.25:1 sobre #fee2e2 (AAA) */
-  --p1-bg:     #fee2e2;
-  --p1-border: #f87171;
+  /* ─── Tokens retrocompatibles para referencias existentes ───────────── */
+  --color-brand-primary-700: var(--brand-ink);
+  --color-brand-primary-800: var(--brand-ink-hover);
+  --color-brand-accent-600:  var(--accent);
+  --color-success:           var(--sla-ok-bar);
+  --color-success-text:      var(--sla-ok);
+  --color-warning:           var(--sla-warn-bar);
+  --color-warning-text:      var(--sla-warn);
+  --color-danger:            var(--sla-breach-bar);
+  --color-danger-text:       var(--sla-breach);
+  --color-paused:            var(--sla-paused-bar);
+  --color-paused-text:       var(--sla-paused);
+  --primary:                 var(--brand-ink);
+  --bg-main:                 var(--bg-canvas);
+  --bg-card:                 var(--bg-surface);
+  --bg-surface-alt:          var(--bg-surface-subtle);
+  --text-main:               var(--text-primary);
+  --border-color:            var(--border-subtle);
+  --success:                 var(--sla-ok-bar);
 
-  --p2-text:   #9a3412; /* Ratio 6.10:1 sobre #ffedd5 (AAA) */
-  --p2-bg:     #ffedd5;
-  --p2-border: #fb923c;
+  /* ─── Tipografía ────────────────────────────────────────────────────── */
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+  --font-family: var(--font-sans);
+  --font-family-mono: var(--font-mono);
 
-  --p3-text:   #78350f; /* Ratio 7.50:1 sobre #fef3c7 (AAA) */
-  --p3-bg:     #fef3c7;
-  --p3-border: #fcd34d;
+  /* ─── Rejilla de 8px y Radios Únicos (4px / 6px) ────────────────────── */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   24px;
+  --space-6:   32px;
 
-  --p4-text:   #065f46; /* Ratio 5.80:1 sobre #d1fae5 (AA/AAA) */
-  --p4-bg:     #d1fae5;
-  --p4-border: #6ee7b7;
+  --radius-sm: 4px;
+  --radius-md: 6px;
 
-  /* ─── Tipografía y Jerarquía ─────────────────────────────────────── */
-  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Elevación mínima estricta (sin sombras grandes) */
+  --shadow-popover: 0 4px 12px rgba(17, 24, 39, 0.08);
+  --shadow-modal:   0 8px 24px rgba(17, 24, 39, 0.14);
 
-  --font-size-xs:  11px;
-  --font-size-sm:  13px;
-  --font-size-base:14px;
-  --font-size-md:  16px;
-  --font-size-lg:  18px;
-  --font-size-xl:  20px;
-  --font-size-2xl: 24px;
-  --font-size-3xl: 30px;
+  /* Enfoque accesible */
+  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--brand-ink);
+  --transition-fast: 140ms ease;
 
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold:   700;
-  --font-weight-extrabold: 800;
-
-  /* ─── Sombras y Elevaciones ──────────────────────────────────────── */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --shadow-modal: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
-
-  /* ─── Radios de Borde ────────────────────────────────────────────── */
-  --radius-xs:   4px;
-  --radius-sm:   6px;
-  --radius-md:   8px;
-  --radius-lg:   12px;
-  --radius-xl:   16px;
-  --radius-full: 9999px;
-
-  /* ─── Transiciones y Accesibilidad (WCAG) ─────────────────────────── */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-  --focus-ring: 0 0 0 3px rgba(10, 59, 116, 0.25);
-  --focus-ring-danger: 0 0 0 3px rgba(239, 68, 68, 0.25);
+  /* Dimensiones del shell */
+  --sidebar-width: 248px;
+  --header-height: 56px;
 }
