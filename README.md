@@ -124,5 +124,5 @@ Todas las cuentas piloto comparten la contraseña **`Password123!`** (además, l
 ## Verificación y Calidad
 
 - **Pruebas automatizadas (`npm test`):** `30 / 30 PASS` (`100.0 %`) cubriendo persistencia ACID, criptografía OWASP, calendario hábil +24 h, middlewares RBAC, bloqueo `RF08`, pausa SLA, RCA, Bot N0, CMDB y aprobaciones CAB.
-- **Verificación visual y consola Chrome:** `0` errores JavaScript en las 12 vistas y flujos modales por rol.
+- **Verificación visual y consola Chrome:** `0` errores JavaScript en las 7 vistas, 14 modales y 5 roles (en 6 anchos de pantalla: `1920` a `390` px).
 - **Ficha de Validación Técnica Piloto:** `4.76 / 5.0` sobre los 5 criterios de evaluación frente al diagnóstico real de Electro Dunas S.A.A.
