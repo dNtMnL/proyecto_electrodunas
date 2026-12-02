@@ -1,6 +1,6 @@
 /**
  * @file kb.view.js
- * @description Vista de Base de Conocimiento (KEDB), Checklists y Asistente Virtual N0.
+ * @description Vista de Base de Conocimiento (KEDB), Panel Lateral de Procedimiento y Buscador N0.
  * @module client/views/kb.view
  */
 
@@ -17,64 +17,108 @@
       .replace(/'/g, '&#039;');
   }
 
+  function openKbDrawer(article) {
+    const drawer = document.getElementById('kb-detail-drawer');
+    if (!drawer || !article) return;
+
+    const codeEl = document.getElementById('kb-drawer-code');
+    const titleEl = document.getElementById('kb-drawer-title');
+    const metaEl = document.getElementById('kb-drawer-meta');
+    const bodyEl = document.getElementById('kb-drawer-body');
+
+    if (codeEl) codeEl.innerText = article.codigo || 'KB';
+    if (titleEl) titleEl.innerText = article.titulo || 'Procedimiento KEDB';
+    if (metaEl) {
+      metaEl.innerText = `${article.categoria_nombre || 'Procedimiento estándar'} · Autor: ${article.autor_nombre || 'Especialista TI'} · Aplicado ${article.veces_utilizado || 0} veces`;
+    }
+
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="kb-drawer-section">
+          <div class="rca-section-label">Síntoma reportado</div>
+          <p style="font-size:13px; color:var(--text-secondary); line-height:1.5;">${escapeHtml(article.sintomas || 'No especificado')}</p>
+        </div>
+        <div class="kb-drawer-section">
+          <div class="rca-section-label">Causa raíz identificada</div>
+          <p style="font-size:13px; color:var(--text-secondary); line-height:1.5;">${escapeHtml(article.causa_raiz || 'No especificada')}</p>
+        </div>
+        ${article.lista_materiales_requeridos ? `
+          <div class="kb-drawer-section">
+            <div class="rca-section-label">Checklist / Recursos previos al despacho</div>
+            <div style="background:var(--sla-warn-bg); border:1px solid var(--sla-warn-border); border-radius:4px; padding:10px 12px; font-size:12.5px; color:var(--text-primary); line-height:1.5;">
+              ${escapeHtml(article.lista_materiales_requeridos)}
+            </div>
+          </div>
+        ` : ''}
+        <div class="kb-drawer-section">
+          <div class="rca-section-label">Solución paso a paso</div>
+          <pre class="kb-drawer-pre">${escapeHtml(article.solucion_paso_a_paso || '')}</pre>
+        </div>
+      `;
+    }
+
+    drawer.classList.add('active');
+  }
+
   async function loadKnowledgeBase() {
     const search = (document.getElementById('kb-search')?.value || '').trim();
     const params = search ? { search } : {};
+    const container = document.getElementById('kb-container');
+
+    if (container) {
+      container.innerHTML = '<div class="state-loading" style="grid-column:1/-1;">Cargando artículos de conocimiento...</div>';
+    }
 
     try {
       const res = await window.api.get('/api/kb', params);
       const articles = Array.isArray(res) ? res : (res.data || []);
-      const container = document.getElementById('kb-container');
       if (!container) return;
       container.innerHTML = '';
 
       if (articles.length === 0) {
         container.innerHTML = `
-          <div style="color:var(--text-muted); padding:32px; text-align:center; grid-column:1/-1;">
-            No se encontraron artículos en la Base de Conocimiento para "${escapeHtml(search)}".
+          <div class="state-empty" style="grid-column:1/-1;">
+            <strong>Sin artículos coincidentes</strong>
+            No se encontraron procedimientos en la Base de Conocimiento${search ? ` para "${escapeHtml(search)}"` : ''}.
           </div>
         `;
         return;
       }
 
       articles.forEach((a) => {
-        const card = document.createElement('div');
+        const card = document.createElement('button');
+        card.type = 'button';
         card.className = 'kb-card';
+        card.setAttribute('aria-label', `Ver procedimiento ${a.codigo}: ${a.titulo}`);
+
         card.innerHTML = `
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <span style="font-size:11px; font-weight:700; color:var(--color-brand-accent-600);">
-                ${escapeHtml(a.codigo)} · ${escapeHtml(a.categoria_nombre || 'Procedimiento Estándar')}
-              </span>
-              ${a.habilitado_bot_n0 ? '<span class="badge badge-p4" style="font-size:10px;">Bot N0</span>' : ''}
+            <div class="kb-card-top">
+              <span class="code-id">${escapeHtml(a.codigo)}</span>
+              ${a.habilitado_bot_n0 ? '<span class="tag-neutral">Bot N0</span>' : ''}
             </div>
-            <h4 style="font-size:15px; font-weight:700; color:var(--color-brand-primary-700); margin-bottom:8px;">
-              ${escapeHtml(a.titulo)}
-            </h4>
-            <p style="font-size:12.5px; margin-bottom:4px;"><strong>Síntoma:</strong> ${escapeHtml(a.sintomas || 'No especificado')}</p>
-            <p style="font-size:12.5px; margin-bottom:8px;"><strong>Causa Raíz:</strong> ${escapeHtml(a.causa_raiz || 'No especificada')}</p>
-
-            ${a.lista_materiales_requeridos ? `
-              <div style="background:var(--color-brand-primary-50); border-left:3px solid var(--color-brand-primary-700); padding:9px 12px; border-radius:4px; margin:8px 0; font-size:12px;">
-                <strong style="color:var(--color-brand-primary-700);">Checklist / Recursos Previos al Despacho:</strong><br>
-                <span style="color:var(--text-secondary);">${escapeHtml(a.lista_materiales_requeridos)}</span>
-              </div>
-            ` : ''}
-
-            <div style="background:var(--bg-surface-alt); border:1px solid var(--border-subtle); padding:10px 12px; border-radius:6px; font-size:12px; margin:8px 0;">
-              <strong>Solución Paso a Paso:</strong>
-              <pre style="white-space:pre-wrap; font-family:inherit; margin-top:5px; color:var(--text-secondary); line-height:1.45;">${escapeHtml(a.solucion_paso_a_paso || '')}</pre>
-            </div>
+            <h4>${escapeHtml(a.titulo)}</h4>
+            <p class="kb-card-symptom">${escapeHtml(a.sintomas || 'Sin descripción de síntoma')}</p>
           </div>
-          <div style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; border-top:1px solid var(--border-subtle); padding-top:8px; margin-top:6px;">
-            <span>Autor: <strong>${escapeHtml(a.autor_nombre || 'Especialista TI')}</strong></span>
-            <span>Aplicado: <strong style="color:var(--color-brand-primary-700);">${a.veces_utilizado || 0} veces</strong> · Visitas: ${a.visitas || 0}</span>
+          <div class="kb-card-footer">
+            <span class="kb-card-cat">${escapeHtml(a.categoria_nombre || 'Estándar')} · ${a.veces_utilizado || 0} usos</span>
+            <span class="kb-card-link">Ver procedimiento →</span>
           </div>
         `;
+
+        card.addEventListener('click', () => openKbDrawer(a));
         container.appendChild(card);
       });
     } catch (err) {
       console.error('Error cargando KB:', err);
+      if (container) {
+        container.innerHTML = `
+          <div class="state-error" style="grid-column:1/-1;">
+            <strong>Error al cargar</strong>
+            No se pudo consultar la Base de Conocimiento.
+          </div>
+        `;
+      }
       if (typeof window.showToast === 'function') {
         window.showToast('Error al cargar la Base de Conocimiento.', 'error');
       }
@@ -84,24 +128,40 @@
   async function askAssistant(queryText) {
     const output = document.getElementById('assistant-n0-output');
     if (!output) return;
+    output.innerHTML = '<span style="color:var(--text-muted);">Consultando Base de Conocimiento N0...</span>';
+    output.style.display = 'block';
+
     try {
       const res = await window.api.get('/api/kb/assistant', { q: queryText });
       const matches = res.matches || [];
-      let html = `<div><strong>🤖 Respuesta N0:</strong> ${escapeHtml(res.answer || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>`;
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+          <div>
+            <strong style="color:var(--text-primary);">Resultado Nivel 0:</strong>
+            <span>${escapeHtml(res.answer || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</span>
+          </div>
+          <button type="button" class="btn-text-action" id="btn-close-n0-reply" style="padding:2px 6px; min-height:28px;">Ocultar</button>
+        </div>
+      `;
       if (matches.length > 0) {
         const m = matches[0];
         html += `
-          <div style="margin-top:8px; padding:10px; background:#F1F5F9; border-radius:6px; font-size:12px;">
-            <strong style="color:#0A3B74;">${escapeHtml(m.codigo)} · ${escapeHtml(m.titulo)}</strong>
-            <pre style="white-space:pre-wrap; font-family:inherit; margin-top:4px; color:#334155;">${escapeHtml(m.solucion_paso_a_paso)}</pre>
-            ${m.lista_materiales_requeridos ? `<div style="margin-top:6px; color:#92400E;"><strong>Kit / Checklist:</strong> ${escapeHtml(m.lista_materiales_requeridos)}</div>` : ''}
+          <div style="margin-top:10px; padding:12px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:4px; font-size:12.5px; min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="code-id">${escapeHtml(m.codigo)}</span>
+              <strong style="color:var(--text-primary);">${escapeHtml(m.titulo)}</strong>
+            </div>
+            <pre style="white-space:pre-wrap; font-family:var(--font-sans); color:var(--text-secondary); line-height:1.5; margin:0;">${escapeHtml(m.solucion_paso_a_paso)}</pre>
+            ${m.lista_materiales_requeridos ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-subtle); color:var(--sla-warn);"><strong>Kit / Checklist:</strong> ${escapeHtml(m.lista_materiales_requeridos)}</div>` : ''}
           </div>
         `;
       }
       output.innerHTML = html;
-      output.style.display = 'block';
+      output.querySelector('#btn-close-n0-reply')?.addEventListener('click', () => {
+        output.style.display = 'none';
+      });
     } catch (err) {
-      output.innerHTML = 'No se pudo consultar al Asistente Virtual N0 en este momento.';
+      output.innerHTML = '<span style="color:var(--sla-breach);">No se pudo consultar al Asistente Virtual N0 en este momento.</span>';
       output.style.display = 'block';
     }
   }

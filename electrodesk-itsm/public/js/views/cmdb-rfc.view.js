@@ -1,6 +1,6 @@
 /**
  * @file cmdb-rfc.view.js
- * @description Vista de CMDB (con Código de Barras y conteo de tickets) y RFC (flujo Comité CAB).
+ * @description Vista de CMDB (con Código de Barras y criticidad con punto semántico) y RFC (flujo Comité CAB).
  * @module client/views/cmdb-rfc.view
  */
 
@@ -24,40 +24,54 @@
     if (search) params.search = search;
     if (tipo) params.tipo = tipo;
 
+    const tbody = document.getElementById('tbody-cmdb');
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="9" class="state-loading">Cargando inventario CMDB...</td></tr>';
+    }
+
     try {
       const res = await window.api.get('/api/cmdb', params);
       const items = Array.isArray(res) ? res : (res.data || []);
-      const tbody = document.getElementById('tbody-cmdb');
       if (!tbody) return;
       tbody.innerHTML = '';
 
       if (items.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--text-muted);">No se encontraron activos en la CMDB.</td></tr>';
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="state-empty">
+              <strong>Sin activos coincidentes</strong>
+              No se encontraron elementos de configuración en la CMDB.
+            </td>
+          </tr>
+        `;
         return;
       }
 
       items.forEach((ci) => {
         const tr = document.createElement('tr');
-        const prioBadge = ci.criticidad === 'Alta' ? 'badge-p1' : ci.criticidad === 'Media' ? 'badge-p2' : 'badge-p4';
+        const critDot = ci.criticidad === 'Alta' ? 'dot-alta' : ci.criticidad === 'Media' ? 'dot-media' : 'dot-baja';
 
         tr.innerHTML = `
-          <td><strong style="color:var(--color-brand-primary-700); font-family:var(--font-family-mono);">${escapeHtml(ci.codigo_activo)}</strong></td>
-          <td><span class="barcode-pill">${escapeHtml(ci.codigo_barras || 'N/A')}</span></td>
+          <td><span class="code-id">${escapeHtml(ci.codigo_activo)}</span></td>
+          <td><span class="code-barcode">${escapeHtml(ci.codigo_barras || 'N/A')}</span></td>
           <td>
-            <strong>${escapeHtml(ci.nombre)}</strong><br>
-            <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(ci.descripcion || '')}</span>
+            <div style="font-weight:600; color:var(--text-primary);">${escapeHtml(ci.nombre)}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(ci.descripcion || '')}</div>
           </td>
           <td>${escapeHtml(ci.tipo)}</td>
-          <td><span class="badge ${prioBadge}">${escapeHtml(ci.criticidad)}</span></td>
+          <td><span class="dot-label"><span class="dot ${critDot}" aria-hidden="true"></span>${escapeHtml(ci.criticidad)}</span></td>
           <td>${escapeHtml(ci.ubicacion)}</td>
           <td>${escapeHtml(ci.responsable_nombre || 'Área TI')}</td>
-          <td><strong style="color:var(--primary);">${ci.tickets_asociados || 0}</strong></td>
+          <td><span class="code-id" style="font-weight:600;">${ci.tickets_asociados || 0}</span></td>
           <td><span class="status-pill status-resuelto">${escapeHtml(ci.estado || 'Operativo')}</span></td>
         `;
         tbody.appendChild(tr);
       });
     } catch (err) {
       console.error('Error cargando CMDB:', err);
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="9" class="state-error"><strong>Error al cargar</strong>No se pudo obtener el inventario CMDB.</td></tr>';
+      }
       if (typeof window.showToast === 'function') {
         window.showToast('Error al cargar el inventario CMDB.', 'error');
       }
@@ -65,47 +79,64 @@
   }
 
   async function loadRFC() {
+    const tbody = document.getElementById('tbody-rfc');
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="8" class="state-loading">Cargando solicitudes de cambio...</td></tr>';
+    }
+
     try {
       const res = await window.api.get('/api/rfc');
       const rfcs = Array.isArray(res) ? res : (res.data || []);
-      const tbody = document.getElementById('tbody-rfc');
       if (!tbody) return;
       tbody.innerHTML = '';
+
+      if (rfcs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="state-empty">
+              <strong>Sin solicitudes de cambio</strong>
+              No hay registros RFC pendientes o históricos.
+            </td>
+          </tr>
+        `;
+        return;
+      }
 
       const isAdmin = window.currentRoleType === 'admin';
 
       rfcs.forEach((r) => {
         const tr = document.createElement('tr');
         const stClass = `status-${(r.estado || 'pendientecab').toLowerCase().replace(/\s+/g, '')}`;
+        const prioDot = r.prioridad === 'Alta' || r.prioridad === 'Crítica' ? 'dot-alta' : r.prioridad === 'Media' ? 'dot-media' : 'dot-baja';
 
-        let actionsHtml = '<span style="font-size:11px; color:var(--text-muted);">Cerrado / Completado</span>';
+        let actionsHtml = '<span style="font-size:12px; color:var(--text-muted);">Cerrado</span>';
         if (r.estado === 'Pendiente CAB') {
           actionsHtml = isAdmin
-            ? `<div style="display:flex; gap:4px; flex-wrap:wrap;">
-                 <button class="btn btn-primary btn-sm btn-rfc-status" data-id="${r.id}" data-estado="Aprobado CAB">Aprobar CAB</button>
-                 <button class="btn btn-danger btn-sm btn-rfc-status" data-id="${r.id}" data-estado="Rechazado">Rechazar</button>
+            ? `<div style="display:flex; gap:6px; flex-wrap:nowrap;">
+                 <button type="button" class="btn btn-primary btn-sm btn-rfc-status" data-id="${r.id}" data-estado="Aprobado CAB">Aprobar</button>
+                 <button type="button" class="btn btn-secondary btn-sm btn-rfc-status" data-id="${r.id}" data-estado="Rechazado">Rechazar</button>
                </div>`
-            : '<span style="font-size:11px; color:#92400E;">En espera de Jefatura CAB</span>';
+            : '<span style="font-size:12px; color:var(--text-muted);">Pendiente Jefatura CAB</span>';
         } else if (r.estado === 'Aprobado CAB') {
           actionsHtml = `
-            <div style="display:flex; gap:4px; flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm btn-rfc-status" data-id="${r.id}" data-estado="Implementado">Implementar</button>
-              <button class="btn btn-secondary btn-sm btn-rfc-status" data-id="${r.id}" data-estado="Revertido">Rollback</button>
+            <div style="display:flex; gap:6px; flex-wrap:nowrap;">
+              <button type="button" class="btn btn-primary btn-sm btn-rfc-status" data-id="${r.id}" data-estado="Implementado">Implementar</button>
+              <button type="button" class="btn btn-secondary btn-sm btn-rfc-status" data-id="${r.id}" data-estado="Revertido">Rollback</button>
             </div>
           `;
         }
 
         tr.innerHTML = `
-          <td><strong style="color:var(--color-brand-primary-700); font-family:var(--font-family-mono);">${escapeHtml(r.codigo)}</strong></td>
+          <td><span class="code-id">${escapeHtml(r.codigo)}</span></td>
           <td>
-            <strong>${escapeHtml(r.titulo)}</strong><br>
-            <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(r.justificacion || '')}</span>
+            <div style="font-weight:600; color:var(--text-primary);">${escapeHtml(r.titulo)}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(r.justificacion || '')}</div>
           </td>
           <td>${escapeHtml(r.ci_codigo ? `${r.ci_codigo} · ${r.ci_nombre}` : (r.ci_nombre || 'Infraestructura TI'))}</td>
-          <td>Imp: <strong>${escapeHtml(r.impacto)}</strong> / Riesgo: <strong>${escapeHtml(r.riesgo)}</strong></td>
-          <td><span class="badge badge-p2">${escapeHtml(r.prioridad)}</span></td>
+          <td style="white-space:nowrap;">Imp: <strong>${escapeHtml(r.impacto)}</strong> · Riesgo: <strong>${escapeHtml(r.riesgo)}</strong></td>
+          <td><span class="dot-label"><span class="dot ${prioDot}" aria-hidden="true"></span>${escapeHtml(r.prioridad)}</span></td>
           <td><span class="status-pill ${stClass}">${escapeHtml(r.estado)}</span></td>
-          <td><span style="font-size:11px; color:var(--text-secondary);">${escapeHtml(r.plan_reversion || 'Rollback estándar')}</span></td>
+          <td style="font-size:12px; color:var(--text-secondary); max-width:260px;">${escapeHtml(r.plan_reversion || 'Rollback estándar')}</td>
           <td>${actionsHtml}</td>
         `;
         tbody.appendChild(tr);
@@ -133,6 +164,9 @@
       });
     } catch (err) {
       console.error('Error cargando RFC:', err);
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="8" class="state-error"><strong>Error al cargar</strong>No se pudieron cargar las solicitudes RFC.</td></tr>';
+      }
       if (typeof window.showToast === 'function') {
         window.showToast('Error al cargar solicitudes de cambio (RFC).', 'error');
       }

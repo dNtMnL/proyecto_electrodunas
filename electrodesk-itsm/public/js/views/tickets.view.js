@@ -1,7 +1,7 @@
 /**
  * @file tickets.view.js
  * @description Vista y controlador de la Mesa de Tickets (SPOC).
- *              9 columnas alineadas, semáforo SLA en vivo, Checklist RF08 verificado y bitácora inmutable.
+ *              Filas clicables, indicador SLA delgado con porcentaje, Checklist RF08 y bitácora colapsable.
  * @module client/views/tickets.view
  */
 
@@ -43,17 +43,26 @@
       params.nivel_escalamiento = 'N3';
     }
 
+    const tbody = document.getElementById('tbody-tickets');
+    if (tbody) {
+      tbody.innerHTML = `
+        <tr class="is-empty-row">
+          <td colspan="8" class="state-loading is-empty-cell">Cargando tickets...</td>
+        </tr>
+      `;
+    }
+
     try {
       const res = await window.api.get('/api/tickets', params);
       const tickets = Array.isArray(res) ? res : (res.data || []);
-      const tbody = document.getElementById('tbody-tickets');
       if (!tbody) return;
       tbody.innerHTML = '';
 
       if (tickets.length === 0) {
         tbody.innerHTML = `
-          <tr>
-            <td colspan="9" style="text-align:center; padding:36px 20px; color:var(--text-muted);">
+          <tr class="is-empty-row">
+            <td colspan="8" class="state-empty is-empty-cell">
+              <strong>Sin resultados</strong>
               No se encontraron tickets con los filtros aplicados para este perfil.
             </td>
           </tr>
@@ -63,67 +72,103 @@
 
       tickets.forEach((t) => {
         const tr = document.createElement('tr');
+        tr.className = 'is-clickable';
+        tr.setAttribute('data-id', t.id);
+        tr.setAttribute('tabindex', '0');
+        tr.setAttribute('role', 'button');
+        tr.setAttribute('aria-label', `Abrir ticket ${t.codigo}: ${t.titulo}`);
+
         const prioClass = `badge-${(t.prioridad || 'p4').toLowerCase()}`;
         const estadoClass = `status-${(t.estado || 'nuevo').toLowerCase().replace(/\s+/g, '')}`;
-        const tipoBadge = t.tipo === 'SOLICITUD'
-          ? '<span class="badge" style="background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE;">REQ</span>'
-          : '<span class="badge" style="background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;">INC</span>';
+        const tipoTag = t.tipo === 'SOLICITUD' ? 'REQ' : 'INC';
 
         const slaEval = t.sla_eval || {};
-        let dotColor = 'sla-green';
-        let slaText = slaEval.label || 'Dentro del SLA';
+        const rawPct = typeof slaEval.porcentajeConsumido === 'number'
+          ? Math.round(slaEval.porcentajeConsumido)
+          : 0;
+        const barPct = Math.min(100, Math.max(4, rawPct));
+
+        let meterState = 'is-green';
+        let meterLabel = 'En plazo';
+        let meterPctText = `${rawPct}%`;
+        let meterBarWidth = barPct;
 
         if (t.sla_pausado) {
-          dotColor = 'sla-paused';
-          slaText = 'SLA Pausado';
+          meterState = 'is-paused';
+          meterLabel = 'Pausado';
+          meterPctText = `${rawPct}%`;
         } else if (t.estado === 'Resuelto' || t.estado === 'Cerrado') {
-          dotColor = slaEval.cumplido !== false ? 'sla-green' : 'sla-red';
-          slaText = slaEval.cumplido !== false ? 'SLA Cumplido' : 'SLA incumplido';
+          const ok = slaEval.cumplido !== false;
+          meterState = ok ? 'is-green' : 'is-red';
+          meterLabel = ok ? 'Cumplido' : 'Incumplido';
+          meterPctText = ok ? 'OK' : '100%';
+          meterBarWidth = 100;
         } else if (slaEval.semaforo === 'red' || slaEval.vencido) {
-          dotColor = 'sla-red';
+          meterState = 'is-red';
+          meterLabel = 'Incumplido';
+          meterPctText = `${Math.max(100, rawPct)}%`;
+          meterBarWidth = 100;
         } else if (slaEval.semaforo === 'orange') {
-          dotColor = 'sla-orange';
+          meterState = 'is-orange';
+          meterLabel = 'Por vencer';
+          meterPctText = `${rawPct}%`;
         }
 
-        let actionBtnHtml = `<button class="btn btn-secondary btn-sm btn-view-ticket" data-id="${t.id}">Gestionar</button>`;
-        if (role === 'usuario') {
-          actionBtnHtml = t.estado === 'Resuelto'
-            ? `<button class="btn btn-primary btn-sm btn-view-ticket" data-id="${t.id}">Validar / CSAT</button>`
-            : `<button class="btn btn-secondary btn-sm btn-view-ticket" data-id="${t.id}">Ver Estado</button>`;
-        }
+        const responsable = t.asignado_nombre || t.solicitante_nombre || 'Mesa N1';
+        const csatHint = role === 'usuario' && t.estado === 'Resuelto'
+          ? '<span class="csat-inline-cta">Validar CSAT →</span>'
+          : '';
 
         tr.innerHTML = `
-          <td><strong style="color:var(--color-brand-primary-700); font-family:var(--font-family-mono); font-size:12px;">${escapeHtml(t.codigo)}</strong></td>
-          <td>
-            <div style="font-weight:600; color:var(--text-primary); font-size:13px;">${escapeHtml(t.titulo)}</div>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-              ${escapeHtml(t.categoria_nombre || 'General')} · ${escapeHtml(t.solicitante_nombre || 'Colaborador')}
+          <td data-label="Código"><span class="code-id">${escapeHtml(t.codigo)}</span></td>
+          <td class="ticket-title-cell">
+            <div class="ticket-title-main" title="${escapeHtml(t.titulo)}">${escapeHtml(t.titulo)}${csatHint}</div>
+            <div class="ticket-title-meta" title="${escapeHtml(t.categoria_nombre || 'General')} · ${escapeHtml(responsable)}">
+              ${escapeHtml(t.categoria_nombre || 'General')} · ${escapeHtml(responsable)}
             </div>
           </td>
-          <td>${tipoBadge}</td>
-          <td><span class="badge ${prioClass}">${escapeHtml(t.prioridad)}</span></td>
-          <td>${escapeHtml(t.sede_incidente)} ${t.es_zona_alejada ? '<span style="font-size:10px; color:#C44B15; font-weight:700;">(+24h)</span>' : ''}</td>
-          <td><span class="status-pill ${estadoClass}">${escapeHtml(t.estado)}</span></td>
-          <td><span style="font-size:12px; font-weight:700;">${escapeHtml(t.nivel_escalamiento)}</span></td>
-          <td>
-            <div class="sla-indicator">
-              <span class="sla-dot ${dotColor}"></span>
-              <span style="font-size:11px; font-weight:600;">${escapeHtml(slaText)}</span>
+          <td data-label="Tipo"><span class="tag-neutral">${tipoTag}</span></td>
+          <td data-label="Prioridad"><span class="badge ${prioClass}">${escapeHtml(t.prioridad)}</span></td>
+          <td data-label="Sede">
+            <span>${escapeHtml(t.sede_incidente)}${t.es_zona_alejada ? '<span class="remote-tag">+24h</span>' : ''}</span>
+          </td>
+          <td data-label="Estado"><span class="status-pill ${estadoClass}">${escapeHtml(t.estado)}</span></td>
+          <td data-label="Nivel"><span class="code-id" style="font-weight:500;">${escapeHtml(t.nivel_escalamiento)}</span></td>
+          <td data-label="SLA">
+            <div class="sla-meter ${meterState}" title="${escapeHtml(slaEval.label || meterLabel)}">
+              <div class="sla-meter-head">
+                <span class="sla-meter-label">${escapeHtml(meterLabel)}</span>
+                <span class="sla-meter-pct">${escapeHtml(meterPctText)}</span>
+              </div>
+              <div class="sla-meter-track">
+                <div class="sla-meter-fill" style="width:${meterBarWidth}%;"></div>
+              </div>
             </div>
           </td>
-          <td>${actionBtnHtml}</td>
         `;
+
+        tr.addEventListener('click', () => openTicketDetail(t.id));
+        tr.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            openTicketDetail(t.id);
+          }
+        });
 
         tbody.appendChild(tr);
       });
-
-      document.querySelectorAll('.btn-view-ticket').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          openTicketDetail(btn.getAttribute('data-id'));
-        });
-      });
     } catch (err) {
       console.error('Error al listar tickets:', err);
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr class="is-empty-row">
+            <td colspan="8" class="state-error is-empty-cell">
+              <strong>Error de conexión</strong>
+              No se pudieron cargar los tickets. Intente actualizar nuevamente.
+            </td>
+          </tr>
+        `;
+      }
       if (typeof window.showToast === 'function') {
         window.showToast('Error al conectar con la mesa de tickets.', 'error');
       }
@@ -142,14 +187,14 @@
         return;
       }
 
-      document.getElementById('dt-codigo-titulo').innerText = `${t.codigo}: ${t.titulo}`;
-      document.getElementById('dt-tipo-sede').innerText = `${t.tipo} · ${t.sede_incidente}${t.es_zona_alejada ? ' (Zona Alejada · +24h buffer SLA)' : ''}`;
+      document.getElementById('dt-codigo-titulo').innerText = `${t.codigo} · ${t.titulo}`;
+      document.getElementById('dt-tipo-sede').innerText = `${t.tipo} · ${t.sede_incidente}${t.es_zona_alejada ? ' (Zona alejada · +24 h buffer SLA)' : ''}`;
       document.getElementById('dt-titulo').innerText = t.titulo;
       document.getElementById('dt-descripcion').innerText = t.descripcion;
       document.getElementById('dt-solicitante').innerText = `${t.solicitante_nombre || 'Colaborador'} (${t.solicitante_sede || 'Electro Dunas'})`;
       document.getElementById('dt-asignado').innerText = t.asignado_nombre || 'Sin asignar (Cola Mesa N1)';
       document.getElementById('dt-ci').innerText = t.ci_codigo
-        ? `${t.ci_codigo} - ${t.ci_nombre}${t.ci_codigo_barras ? ` [CB: ${t.ci_codigo_barras}]` : ''}`
+        ? `${t.ci_codigo} · ${t.ci_nombre}${t.ci_codigo_barras ? ` [${t.ci_codigo_barras}]` : ''}`
         : 'Sin activo vinculado';
       document.getElementById('dt-nivel').innerText = `${t.nivel_escalamiento}${t.proveedor_escalado ? ` → ${t.proveedor_escalado}` : ''}`;
       document.getElementById('dt-fecha-creacion').innerText = t.created_at || '--';
@@ -160,9 +205,9 @@
       if (t.solucion_aplicada) {
         solBox.style.display = 'block';
         solBox.innerHTML = `
-          <strong>✔ Solución Aplicada:</strong> ${escapeHtml(t.solucion_aplicada)}
-          ${t.material_real_utilizado ? `<br><strong>Material real utilizado:</strong> ${escapeHtml(t.material_real_utilizado)}` : ''}
-          ${t.puntuacion_satisfaccion ? `<br><strong>Calificación CSAT:</strong> ${'★'.repeat(t.puntuacion_satisfaccion)} (${t.puntuacion_satisfaccion}/5) ${t.comentario_satisfaccion ? `— "${escapeHtml(t.comentario_satisfaccion)}"` : ''}` : ''}
+          <div><strong>Solución aplicada:</strong> ${escapeHtml(t.solucion_aplicada)}</div>
+          ${t.material_real_utilizado ? `<div style="margin-top:4px;"><strong>Material real utilizado:</strong> ${escapeHtml(t.material_real_utilizado)}</div>` : ''}
+          ${t.puntuacion_satisfaccion ? `<div style="margin-top:4px;"><strong>Calificación CSAT:</strong> ${t.puntuacion_satisfaccion} / 5 ${t.comentario_satisfaccion ? `— "${escapeHtml(t.comentario_satisfaccion)}"` : ''}</div>` : ''}
         `;
       } else {
         solBox.style.display = 'none';
@@ -173,19 +218,24 @@
       if (t.checklist && Array.isArray(t.checklist.items) && t.checklist.items.length > 0) {
         chkBox.style.display = 'block';
         chkBox.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="color:#065F46;">✔ RF08 · Checklist de Materiales ${escapeHtml(t.checklist.tipo_tension)} Verificado (${t.checklist.total_items}/6 ítems · ${escapeHtml(t.checklist.kb_sugerido || 'KB-RED-001')})</strong>
-            <span class="badge badge-p4">Kit Contingencia OK</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="color:var(--sla-ok);">RF08 · Checklist ${escapeHtml(t.checklist.tipo_tension)} verificado (${t.checklist.total_items}/6 · ${escapeHtml(t.checklist.kb_sugerido || 'KB-RED-001')})</strong>
+            <span class="tag-neutral" style="color:var(--sla-ok); border-color:var(--sla-ok-border); background:#FFFFFF;">Kit Contingencia OK</span>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:4px; color:#064E3B;">
-            ${t.checklist.items.map((it) => `<div>✓ ${escapeHtml(it)}</div>`).join('')}
+          <div class="checklist-verified-grid">
+            ${t.checklist.items.map((it) => `
+              <div style="display:flex; align-items:center; gap:6px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>${escapeHtml(it)}</span>
+              </div>
+            `).join('')}
           </div>
         `;
       } else {
         chkBox.style.display = 'none';
       }
 
-      // Badges
+      // Badges de estado y prioridad
       const badgeEstado = document.getElementById('dt-badge-estado');
       badgeEstado.innerText = t.estado;
       badgeEstado.className = `status-pill status-${t.estado.toLowerCase().replace(/\s+/g, '')}`;
@@ -199,23 +249,23 @@
       const slaText = document.getElementById('dt-sla-text');
       const slaBar = document.getElementById('dt-sla-bar');
       const evalData = t.sla_eval || {};
-      const pct = Math.min(100, Math.max(5, evalData.porcentajeConsumido || 10));
+      const pct = Math.min(100, Math.max(4, Math.round(evalData.porcentajeConsumido || 10)));
 
       slaBar.style.width = `${pct}%`;
 
       if (t.sla_pausado) {
         pauseNotice.style.display = 'block';
         slaText.innerText = `${evalData.label || 'SLA Pausado'} (${pct}%)`;
-        slaBar.style.background = 'var(--color-paused)';
+        slaBar.style.background = 'var(--sla-paused-bar)';
       } else {
         pauseNotice.style.display = 'none';
         slaText.innerText = evalData.label || 'Dentro del SLA';
-        if (evalData.semaforo === 'red') slaBar.style.background = 'var(--color-danger)';
-        else if (evalData.semaforo === 'orange') slaBar.style.background = 'var(--color-warning)';
-        else slaBar.style.background = 'var(--color-success)';
+        if (evalData.semaforo === 'red') slaBar.style.background = 'var(--sla-breach-bar)';
+        else if (evalData.semaforo === 'orange') slaBar.style.background = 'var(--sla-warn-bar)';
+        else slaBar.style.background = 'var(--sla-ok-bar)';
       }
 
-      // Control dinámico de acciones según Rol y Estado
+      // Control dinámico de acciones: UNA acción principal según estado y resto secundarias
       const role = window.currentRoleType || 'admin';
       const actionsPanel = document.getElementById('dt-actions-panel');
       const btnAssign = document.getElementById('btn-action-assign');
@@ -226,22 +276,36 @@
       const btnResolve = document.getElementById('btn-action-resolve');
       const btnClose = document.getElementById('btn-action-close');
 
-      [btnAssign, btnPauseUser, btnPauseMat, btnResume, btnEscalate, btnResolve, btnClose].forEach((b) => {
-        if (b) b.style.display = 'none';
+      const allBtns = [btnAssign, btnPauseUser, btnPauseMat, btnResume, btnEscalate, btnResolve, btnClose];
+      allBtns.forEach((b) => {
+        if (!b) return;
+        b.style.display = 'none';
+        b.className = 'btn btn-secondary btn-sm';
       });
       if (actionsPanel) actionsPanel.style.display = '';
+
+      const setPrimary = (btn) => {
+        if (btn) btn.className = 'btn btn-primary btn-sm';
+      };
 
       if (t.estado === 'Cerrado' || t.estado === 'Cancelado') {
         if (actionsPanel) actionsPanel.style.display = 'none';
       } else if (role === 'usuario') {
         if (t.estado === 'Resuelto') {
-          if (btnClose) btnClose.style.display = 'inline-flex';
+          if (btnClose) {
+            btnClose.style.display = 'inline-flex';
+            setPrimary(btnClose);
+          }
         } else {
           if (actionsPanel) actionsPanel.style.display = 'none';
         }
       } else if (role === 'proveedor_n3') {
-        if (t.estado !== 'Resuelto' && btnResolve) btnResolve.style.display = 'inline-flex';
-        else if (actionsPanel) actionsPanel.style.display = 'none';
+        if (t.estado !== 'Resuelto' && btnResolve) {
+          btnResolve.style.display = 'inline-flex';
+          setPrimary(btnResolve);
+        } else if (actionsPanel) {
+          actionsPanel.style.display = 'none';
+        }
       } else {
         // admin, agente_n1, especialista_n2
         if (t.estado !== 'Resuelto') {
@@ -249,38 +313,57 @@
           if (t.sla_pausado) {
             if (btnResume) btnResume.style.display = 'inline-flex';
           } else {
-            if (btnPauseUser) btnPauseUser.style.display = 'inline-flex';
             if (btnPauseMat) btnPauseMat.style.display = 'inline-flex';
+            if (btnPauseUser) btnPauseUser.style.display = 'inline-flex';
           }
           if (btnEscalate) btnEscalate.style.display = 'inline-flex';
           if (btnResolve) btnResolve.style.display = 'inline-flex';
+
+          // Jerarquía: exactamente 1 acción principal según estado
+          if (t.sla_pausado) {
+            setPrimary(btnResume);
+          } else if (!t.asignado_a_id && (role === 'admin' || role === 'agente_n1')) {
+            setPrimary(btnAssign);
+          } else {
+            setPrimary(btnResolve);
+          }
         }
         if ((t.estado === 'Resuelto' || role === 'admin') && btnClose) {
           btnClose.style.display = 'inline-flex';
+          if (t.estado === 'Resuelto') setPrimary(btnClose);
         }
       }
 
-      // Bitácora Inmutable
+      // Bitácora Inmutable Colapsable (colapsada al abrir para vista limpia)
+      const detailsEl = document.getElementById('dt-audit-details');
+      if (detailsEl) detailsEl.open = false;
+
       const timeline = document.getElementById('dt-timeline');
       timeline.innerHTML = '';
       const historyList = t.historial || [];
+      const countEl = document.getElementById('dt-timeline-count');
+      if (countEl) countEl.innerText = `(${historyList.length} ${historyList.length === 1 ? 'evento' : 'eventos'})`;
 
-      historyList.forEach((h) => {
-        const item = document.createElement('div');
-        item.className = 'timeline-item';
-        item.innerHTML = `
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <div class="timeline-header">
-              <span class="timeline-user"><strong>${escapeHtml(h.usuario_nombre || 'Sistema')}</strong> (${escapeHtml(h.usuario_rol_nombre || h.usuario_rol || 'TI')}) · ${escapeHtml(h.accion)}</span>
-              <span class="timeline-time">${escapeHtml(h.created_at)}</span>
+      if (historyList.length === 0) {
+        timeline.innerHTML = '<div class="state-empty" style="padding:16px;">Sin eventos registrados en la bitácora.</div>';
+      } else {
+        historyList.forEach((h) => {
+          const item = document.createElement('div');
+          item.className = 'timeline-item';
+          item.innerHTML = `
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <span class="timeline-user"><strong>${escapeHtml(h.usuario_nombre || 'Sistema')}</strong> · ${escapeHtml(h.usuario_rol_nombre || h.usuario_rol || 'TI')} · ${escapeHtml(h.accion)}</span>
+                <span class="timeline-time">${escapeHtml(h.created_at)}</span>
+              </div>
+              <div class="timeline-body">${escapeHtml(h.comentario || '')}</div>
+              ${h.estado_nuevo ? `<div class="timeline-state">Estado resultante: <strong style="color:var(--text-primary);">${escapeHtml(h.estado_nuevo)}</strong></div>` : ''}
             </div>
-            <div class="timeline-body">${escapeHtml(h.comentario || '')}</div>
-            ${h.estado_nuevo ? `<div style="margin-top:4px; font-size:11px; color:var(--text-muted);">Estado resultante: <strong style="color:var(--text-primary);">${escapeHtml(h.estado_nuevo)}</strong></div>` : ''}
-          </div>
-        `;
-        timeline.appendChild(item);
-      });
+          `;
+          timeline.appendChild(item);
+        });
+      }
 
       document.getElementById('modal-detail-ticket').classList.add('active');
     } catch (err) {

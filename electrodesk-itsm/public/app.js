@@ -31,16 +31,21 @@ function showToast(message, type = 'success', title = '') {
 
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
-  const icons = { success: '✔', error: '✖', warning: '⚠', info: 'ℹ' };
-  const titles = { success: 'Operación Exitosa', error: 'Error', warning: 'Atención', info: 'Información' };
+  const icons = {
+    success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+  const titles = { success: 'Operación completada', error: 'Error', warning: 'Atención', info: 'Información' };
 
   toast.innerHTML = `
-    <div class="toast-icon">${icons[type] || '✔'}</div>
+    <div class="toast-icon" aria-hidden="true">${icons[type] || icons.success}</div>
     <div class="toast-content">
       <div class="toast-title">${title || titles[type]}</div>
       <div class="toast-message">${message}</div>
     </div>
-    <button class="toast-close" aria-label="Cerrar">&times;</button>
+    <button type="button" class="toast-close" aria-label="Cerrar">&times;</button>
   `;
 
   toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
@@ -169,6 +174,10 @@ function applyRoleAdaptation(userId) {
     defaultView = 'view-dashboard';
   }
 
+  // Ocultar botón de publicación KB para perfil usuario (solo lectura KEDB)
+  const btnNewKb = document.getElementById('btn-new-kb');
+  if (btnNewKb) btnNewKb.style.display = u.roleType === 'usuario' ? 'none' : '';
+
   activateView(defaultView);
 }
 
@@ -182,17 +191,62 @@ function activateView(targetView) {
   });
   sections.forEach((s) => (s.style.display = s.id === targetView ? 'block' : 'none'));
 
-  const titles = {
-    'view-dashboard': 'Tablero Ejecutivo de Indicadores ITIL 4',
-    'view-tickets': 'Mesa de Gestión de Incidentes y Solicitudes (SPOC)',
-    'view-problems': 'Gestión de Problemas y Causa Raíz (RCA · 5 Porqués)',
-    'view-kb': 'Base de Conocimiento (KEDB) y Asistente Virtual N0',
-    'view-cmdb': 'Activos TI y CMDB Integrada por Código de Barras',
-    'view-rfc': 'Gestión de Cambios (RFC) y Comité de Cambios Ligero (CAB)',
-    'view-admin': 'Administración TI · Usuarios, Categorías y Políticas SLA',
+  // Cerrar drawer móvil al cambiar de vista
+  const sidebar = document.getElementById('app-sidebar');
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  const menuBtn = document.getElementById('btn-mobile-menu');
+  if (sidebar) sidebar.classList.remove('is-open');
+  if (sidebarBackdrop) sidebarBackdrop.classList.remove('active');
+  if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+
+  const ticketRoleTitle = document.getElementById('tickets-view-title')?.innerText || 'Mesa de Tickets (SPOC)';
+  const ticketRoleSub = document.getElementById('tickets-subtitle')?.innerText || 'Registro centralizado, priorización y control de SLA';
+
+  const viewMeta = {
+    'view-dashboard': {
+      title: 'Tablero Ejecutivo',
+      subtitle: 'Indicadores de nivel de servicio ITIL 4, semáforo SLA y demanda por sede',
+    },
+    'view-tickets': {
+      title: ticketRoleTitle,
+      subtitle: ticketRoleSub,
+    },
+    'view-problems': {
+      title: 'Gestión de Problemas (RCA)',
+      subtitle: 'Investigación de incidentes recurrentes con 5 Porqués, Ishikawa 6M y errores conocidos',
+    },
+    'view-kb': {
+      title: 'Base de Conocimiento y Asistente N0',
+      subtitle: 'Procedimientos validados KEDB, listas de materiales AT/BT y autoservicio',
+    },
+    'view-cmdb': {
+      title: 'Activos y CMDB',
+      subtitle: 'Inventario de elementos de configuración integrado con código de barras',
+    },
+    'view-rfc': {
+      title: 'Gestión de Cambios (RFC / CAB)',
+      subtitle: 'Control de cambios en ventana nocturna, evaluación CAB y plan de reversión',
+    },
+    'view-admin': {
+      title: 'Administración TI',
+      subtitle: 'Cuentas y accesos RBAC, políticas SLA con buffer remoto y catálogo de categorías',
+    },
   };
+
   const h1 = document.getElementById('page-title');
-  if (h1 && titles[targetView]) h1.innerText = titles[targetView];
+  const sub = document.getElementById('page-subtitle');
+  const meta = viewMeta[targetView];
+  if (meta) {
+    if (h1) h1.innerText = meta.title;
+    if (sub) sub.innerText = meta.subtitle;
+  }
+
+  // Mostrar "Nuevo Ticket" solo donde tiene sentido (Tablero y Mesa de Tickets)
+  const createBtn = document.getElementById('btn-open-create-ticket');
+  if (createBtn) {
+    const showCreate = targetView === 'view-dashboard' || targetView === 'view-tickets';
+    createBtn.style.display = showCreate ? '' : 'none';
+  }
 
   if (targetView === 'view-dashboard') window.DashboardView?.load();
   else if (targetView === 'view-tickets') window.TicketsView?.load();
@@ -209,6 +263,29 @@ function initNavigation() {
       e.preventDefault();
       activateView(link.getAttribute('data-view'));
     });
+  });
+
+  // Drawer de barra lateral en pantallas <= 1024px
+  const sidebar = document.getElementById('app-sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const openBtn = document.getElementById('btn-mobile-menu');
+  const closeBtn = document.getElementById('btn-sidebar-close');
+  const setDrawer = (open) => {
+    if (sidebar) sidebar.classList.toggle('is-open', open);
+    if (backdrop) backdrop.classList.toggle('active', open);
+    if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  openBtn?.addEventListener('click', () => setDrawer(true));
+  closeBtn?.addEventListener('click', () => setDrawer(false));
+  backdrop?.addEventListener('click', () => setDrawer(false));
+
+  // Panel lateral KEDB
+  const kbDrawer = document.getElementById('kb-detail-drawer');
+  const closeKbDrawer = () => kbDrawer?.classList.remove('active');
+  document.getElementById('kb-drawer-close')?.addEventListener('click', closeKbDrawer);
+  document.getElementById('kb-drawer-close-btn')?.addEventListener('click', closeKbDrawer);
+  kbDrawer?.addEventListener('click', (e) => {
+    if (e.target === kbDrawer) closeKbDrawer();
   });
 
   document.getElementById('filter-search')?.addEventListener('input', debounce(() => window.TicketsView?.load(), 250));
@@ -318,8 +395,8 @@ function initFormCalculators() {
     }
 
     const isRemote = ['Nazca', 'Palpa', 'Huancavelica', 'Ayacucho'].includes(sede.value);
-    const extra = isRemote ? ' <span style="color:#C44B15;">(+24h buffer geográfico Zona Alejada)</span>' : '';
-    preview.innerHTML = `Prioridad estimada: <strong>${prio}</strong> | SLA Resolución objetivo: <strong>${tiempo}</strong>${extra}`;
+    const extra = isRemote ? ' <span style="color:var(--sla-warn); font-weight:600;">(+24 h buffer zona alejada)</span>' : '';
+    preview.innerHTML = `Prioridad estimada: <strong>${prio}</strong> · SLA resolución objetivo: <strong>${tiempo}</strong>${extra}`;
   }
 
   impacto?.addEventListener('change', updatePreview);
@@ -548,7 +625,7 @@ function initModals() {
         csat_comentario: document.getElementById('modal-close-feedback').value.trim(),
       });
       closeModal('modal-close');
-      showToast(`${resp.message} (${selectedCsatRating}/5 ★)`, 'success');
+      showToast(`${resp.message} (${selectedCsatRating}/5 CSAT)`, 'success');
       window.TicketsView?.openDetail(tid);
       window.TicketsView?.load();
       window.DashboardView?.load();
@@ -684,9 +761,19 @@ function initModals() {
     }
   });
 
+  document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) bd.classList.remove('active');
+    });
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal-backdrop.active').forEach((m) => m.classList.remove('active'));
+      document.getElementById('kb-detail-drawer')?.classList.remove('active');
+      document.getElementById('app-sidebar')?.classList.remove('is-open');
+      document.getElementById('sidebar-backdrop')?.classList.remove('active');
+      document.getElementById('btn-mobile-menu')?.setAttribute('aria-expanded', 'false');
     }
   });
 }
