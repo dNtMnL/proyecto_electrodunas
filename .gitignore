@@ -1,0 +1,22 @@
+# Dependencies & runtime logs
+node_modules/
+npm-debug.log*
+*.log
+
+# SQLite temporary WAL/SHM journal files
+*.db-wal
+*.db-shm
+*-wal
+*-shm
+
+# Office temporary lock files
+~$*
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.env

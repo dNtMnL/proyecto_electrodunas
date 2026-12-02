@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectroDesk ITSM v2.0 - Electro Dunas S.A.A.</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- BARRA LATERAL (SIDEBAR) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h2>ElectroDesk ITSM</h2>
+        <span>Electro Dunas S.A.A. · ITIL 4</span>
+      </div>
+    </div>
+
+    <!-- Menú Adaptativo según Rol RBAC -->
+    <ul class="nav-menu" role="tablist" aria-label="Módulos de Gestión de Servicios ITIL 4">
+      <li class="nav-item" role="presentation" data-nav="view-dashboard" data-roles="admin,agente_n1">
+        <a class="nav-link active" data-view="view-dashboard" href="#dashboard" role="tab" aria-selected="true" tabindex="0">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+            </svg>
+          </span>
+          <span class="nav-text">Tablero Ejecutivo</span>
+        </a>
+      </li>
+
+      <li class="nav-item" role="presentation" data-nav="view-tickets" data-roles="admin,agente_n1,especialista_n2,proveedor_n3,usuario">
+        <a class="nav-link" data-view="view-tickets" href="#tickets" role="tab" aria-selected="false" tabindex="0">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+            </svg>
+          </span>
+          <span class="nav-text" id="nav-text-tickets">Mesa de Tickets</span>
+        </a>
+      </li>
+
+      <li class="nav-item" role="presentation" data-nav="view-problems" data-roles="admin,agente_n1,especialista_n2">
+        <a class="nav-link" data-view="view-problems" href="#problems" role="tab" aria-selected="false" tabindex="0">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v3"/><path d="M11 14h.01"/>
+            </svg>
+          </span>
+          <span class="nav-text">Problemas (RCA)</span>
+        </a>
+      </li>
+
+      <li class="nav-item" role="presentation" data-nav="view-kb" data-roles="admin,agente_n1,especialista_n2,usuario">
+        <a class="nav-link" data-view="view-kb" href="#kb" role="tab" aria-selected="false" tabindex="0">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/>
+            </svg>
+          </span>
+          <span class="nav-text" id="nav-text-kb">Conocimiento y Bot N0</span>
+        </a>
+      </li>
+
+      <li class="nav-item" role="presentation" data-nav="view-cmdb" data-roles="admin,agente_n1,especialista_n2">
+        <a class="nav-link" data-view="view-cmdb" href="#cmdb" role="tab" aria-selected="false" tabindex="0">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </span>
+          <span class="nav-text">Activos y CMDB</span>
+        </a>
+      </li>
+
+      <li class="nav-item" role="presentation" data-nav="view-rfc" data-roles="admin,especialista_n2">
+        <a class="nav-link" data-view="view-rfc" href="#rfc" role="tab" aria-selected="false" tabindex="0">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/>
+            </svg>
+          </span>
+          <span class="nav-text">Cambios (RFC / CAB)</span>
+        </a>
+      </li>
+
+      <li class="nav-item" role="presentation" data-nav="view-admin" data-roles="admin">
+        <a class="nav-link" data-view="view-admin" href="#admin" role="tab" aria-selected="false" tabindex="0">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </span>
+          <span class="nav-text">Administración TI</span>
+        </a>
+      </li>
+    </ul>
+
+    <!-- CAMBIADOR DE PERFIL / AUTENTICACIÓN -->
+    <div class="sidebar-footer">
+      <div class="user-quick-switch">
+        <label for="select-active-role">Perfil Activo (RBAC / Demo):</label>
+        <select id="select-active-role">
+          <optgroup label="Jefatura y Service Desk">
+            <option value="1" selected>Ing. Carlos Mendoza (Admin TI / CAB)</option>
+            <option value="2">Valeria Ríos (Service Desk N1)</option>
+          </optgroup>
+          <optgroup label="Especialistas Técnicos N2">
+            <option value="3">Jorge Peña (N2 Redes y Telecom)</option>
+            <option value="4">Miguel Huamán (N2 Atención de Fallas)</option>
+            <option value="5">Elena Soto (N2 Seguridad TI)</option>
+          </optgroup>
+          <optgroup label="Soporte Especializado N3">
+            <option value="6">Consultoría Comercial (Proveedor N3)</option>
+          </optgroup>
+          <optgroup label="Usuarios y Cuadrillas de Campo">
+            <option value="8">Raúl Alarcón (Cuadrilla TCT · Palpa)</option>
+            <option value="7">José Ramos (Cuadrilla TCT · Pisco)</option>
+            <option value="9">María Gómez (Caja Comercial · Chincha)</option>
+            <option value="10">Patricia Flores (Finanzas · Ica)</option>
+          </optgroup>
+        </select>
+        <button type="button" class="btn btn-sm" id="btn-open-login" style="margin-top:8px; width:100%; background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2);">
+          Iniciar Sesión con Clave
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="main-wrapper">
+
+    <!-- HEADER SUPERIOR -->
+    <header class="top-header">
+      <div class="header-title">
+        <h1 id="page-title">Tablero de Control e Indicadores TI</h1>
+        <span id="page-subtitle" style="font-size:12px; color:var(--text-muted); display:block; margin-top:2px;">
+          Gestión Operativa de Servicios ITIL 4 · Electro Dunas S.A.A.
+        </span>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="btn-open-create-ticket">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span id="btn-create-text">Nuevo Ticket</span>
+        </button>
+        <div class="user-profile-badge">
+          <div class="user-avatar" id="avatar-initials">CM</div>
+          <div class="user-details">
+            <strong id="header-user-name">Ing. Carlos Mendoza</strong>
+            <span id="header-user-role">Administrador TI · Sede Central Ica</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ÁREA DE CONTENIDO DINÁMICO -->
+    <main class="content-area">
+
+      <!-- ============================================================== -->
+      <!-- VISTA 1: DASHBOARD EJECUTIVO DE INDICADORES ITIL 4 -->
+      <!-- ============================================================== -->
+      <section id="view-dashboard" class="view-section">
+
+        <!-- 6 Tarjetas de KPIs Clave -->
+        <div class="kpi-grid-6">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Cumplimiento de SLA</span>
+              <span class="kpi-badge kpi-badge-success">Meta ≥ 90%</span>
+            </div>
+            <div class="kpi-value" id="kpi-sla">--%</div>
+            <div class="kpi-footer">
+              <span style="color:var(--color-success-text); font-weight:600;">Horario hábil L–V 08–18h</span> · +24h zona remota
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Resolución 1er Contacto (FCR)</span>
+              <span class="kpi-badge kpi-badge-info">Meta ≥ 40%</span>
+            </div>
+            <div class="kpi-value" id="kpi-fcr">--%</div>
+            <div class="kpi-footer">Casos resueltos en N0/N1 sin escalar</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Satisfacción Usuario (CSAT)</span>
+              <span class="kpi-badge kpi-badge-warning">Meta ≥ 4.2</span>
+            </div>
+            <div class="kpi-value" id="kpi-csat">-- / 5</div>
+            <div class="kpi-footer">Promedio de encuestas post-cierre</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Backlog Activo / Pausados</span>
+              <span class="kpi-badge kpi-badge-danger">Operación</span>
+            </div>
+            <div class="kpi-value" id="kpi-abiertos">--</div>
+            <div class="kpi-footer"><span id="kpi-pausados-sub">-- pausados</span> · Total: <strong id="kpi-total-sub">--</strong></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>MTTR / MTTA Promedio</span>
+              <span class="kpi-badge kpi-badge-info">Tiempos</span>
+            </div>
+            <div class="kpi-value" id="kpi-mttr">-- h</div>
+            <div class="kpi-footer">1.ª Respuesta (MTTA): <strong id="kpi-mtta">-- min</strong></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Checklists AT/BT y CMDB</span>
+              <span class="kpi-badge kpi-badge-success">RF08 / KPI 13</span>
+            </div>
+            <div class="kpi-value" id="kpi-cmdb">--%</div>
+            <div class="kpi-footer">Checklists AT/BT OK: <strong id="kpi-checklists">--</strong> · Problemas RCA: <strong id="kpi-problems">--</strong></div>
+          </div>
+        </div>
+
+        <!-- Semáforo Operativo de SLA en Tiempo Real -->
+        <div class="sla-semaphore-strip">
+          <div class="sla-sem-box sem-green">
+            <div>
+              <div class="sla-sem-label">Dentro del SLA</div>
+              <div class="sla-sem-sub">Consumo &lt; 80 % (Verde)</div>
+            </div>
+            <div class="sla-sem-count" id="sem-en-plazo" style="color:var(--color-success-text);">0</div>
+          </div>
+          <div class="sla-sem-box sem-amber">
+            <div>
+              <div class="sla-sem-label">Próximo a vencer</div>
+              <div class="sla-sem-sub">Consumo 80–100 % (Ámbar)</div>
+            </div>
+            <div class="sla-sem-count" id="sem-en-riesgo" style="color:var(--color-warning-text);">0</div>
+          </div>
+          <div class="sla-sem-box sem-red">
+            <div>
+              <div class="sla-sem-label">SLA incumplido</div>
+              <div class="sla-sem-sub">Consumo &gt; 100 % (Rojo)</div>
+            </div>
+            <div class="sla-sem-count" id="sem-vencidos" style="color:var(--color-danger-text);">0</div>
+          </div>
+          <div class="sla-sem-box sem-paused">
+            <div>
+              <div class="sla-sem-label">SLA Pausado</div>
+              <div class="sla-sem-sub">Espera de Materiales / Usuario</div>
+            </div>
+            <div class="sla-sem-count" id="sem-pausados" style="color:var(--color-paused-text);">0</div>
+          </div>
+        </div>
+
+        <!-- Gráficos Chart.js -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Distribución de Tickets por Estado del Ciclo de Vida</h3>
+            <div class="chart-container" style="height:240px;">
+              <canvas id="chart-estados"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Severidad y Matriz de Prioridades (P1–P4)</h3>
+            <div class="chart-container" style="height:240px;">
+              <canvas id="chart-prioridad"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid" style="grid-template-columns: 1.4fr 1fr; margin-bottom: 24px;">
+          <div class="chart-card">
+            <h3>Demanda por Sede (Buffer +24h en Zonas Alejadas)</h3>
+            <div class="chart-container" style="height:240px;">
+              <canvas id="chart-sedes"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Categorías de Servicio de Mayor Impacto</h3>
+            <div class="chart-container" style="height:240px;">
+              <canvas id="chart-categoria"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VISTA 2: MESA DE TICKETS (INCIDENTES Y SOLICITUDES - SPOC) -->
+      <!-- ============================================================== -->
+      <section id="view-tickets" class="view-section" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="tickets-view-title">Mesa de Gestión de Incidentes y Solicitudes (SPOC)</h2>
+              <span id="tickets-subtitle" style="font-size: 12px; color: var(--text-muted);">
+                Registro centralizado, priorización Impacto × Urgencia y semáforo de SLA en vivo
+              </span>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="filter-toolbar" role="search" aria-label="Filtros de Tickets">
+              <input type="text" id="filter-search" class="search-input" placeholder="Buscar por código (INC/REQ), título o descripción...">
+              <select id="filter-tipo" class="select-filter">
+                <option value="">Todos los Tipos</option>
+                <option value="INCIDENTE">Incidentes</option>
+                <option value="SOLICITUD">Solicitudes de Servicio</option>
+              </select>
+              <select id="filter-prioridad" class="select-filter">
+                <option value="">Todas las Prioridades</option>
+                <option value="P1">P1 - Crítica</option>
+                <option value="P2">P2 - Alta</option>
+                <option value="P3">P3 - Media</option>
+                <option value="P4">P4 - Baja</option>
+              </select>
+              <select id="filter-estado" class="select-filter">
+                <option value="">Todos los Estados</option>
+                <option value="Nuevo">Nuevo</option>
+                <option value="Asignado">Asignado</option>
+                <option value="En Proceso">En Proceso</option>
+                <option value="En Espera de Usuario">En Espera de Usuario</option>
+                <option value="En Espera de Materiales">En Espera de Materiales</option>
+                <option value="Resuelto">Resuelto</option>
+                <option value="Cerrado">Cerrado</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btn-refresh-tickets">Actualizar</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table" id="table-tickets">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Título / Categoría</th>
+                    <th>Tipo</th>
+                    <th>Prioridad</th>
+                    <th>Sede / Zona</th>
+                    <th>Estado</th>
+                    <th>Nivel</th>
+                    <th>Semáforo SLA</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-tickets"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VISTA 3: GESTIÓN DE PROBLEMAS Y CAUSA RAÍZ (RCA - RF11) -->
+      <!-- ============================================================== -->
+      <section id="view-problems" class="view-section" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Gestión de Problemas y Análisis de Causa Raíz (RCA)</h2>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                Investigación de incidentes recurrentes mediante 5 Porqués, Diagrama de Ishikawa (6M) y Errores Conocidos (KEDB).
+              </p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-new-problem">+ Registrar Problema RCA</button>
+          </div>
+          <div class="card-body">
+            <div class="problems-grid" id="problems-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VISTA 4: BASE DE CONOCIMIENTO (KEDB) Y ASISTENTE VIRTUAL N0 -->
+      <!-- ============================================================== -->
+      <section id="view-kb" class="view-section" style="display:none;">
+
+        <!-- Asistente Virtual N0 (Autoservicio) -->
+        <div class="assistant-n0-box">
+          <h3>⚡ Asistente Virtual de Autoservicio (Nivel 0 · ElectroDesk TI)</h3>
+          <p style="font-size:12px; opacity:0.88;">
+            Resuelve trámites simples, consulta el Checklist de Materiales AT/BT o recupera tu contraseña sin saturar a los especialistas N2.
+          </p>
+          <div class="assistant-n0-chips">
+            <button type="button" class="assistant-chip" data-q="checklist materiales alta tension">Checklist AT/BT y Kit AT-01</button>
+            <button type="button" class="assistant-chip" data-q="restablecer contraseña bloqueada">Desbloqueo de Contraseña</button>
+            <button type="button" class="assistant-chip" data-q="error recibo cobranza bloqueo">Error en Recibos de Luz</button>
+            <button type="button" class="assistant-chip" data-q="app movil offline sin cobertura">App Campo sin Cobertura</button>
+            <button type="button" class="assistant-chip" data-q="corte programado corriente">Corte Programado</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="assistant-n0-input" class="form-control" placeholder="Escribe tu consulta o síntoma (ej. 'falta aislador en Palpa', 'cuenta bloqueada')..." style="flex:1;">
+            <button type="button" class="btn btn-accent" id="btn-ask-assistant">Consultar N0</button>
+          </div>
+          <div id="assistant-n0-output" class="assistant-n0-reply" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Base de Conocimiento (KEDB) y Procedimientos Estandarizados</h2>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                Artículos validados, soluciones paso a paso y listas de verificación de materiales previos al despacho.
+              </p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-new-kb">+ Nuevo Artículo KB</button>
+          </div>
+
+          <div class="card-body">
+            <div style="margin-bottom: 18px;" role="search">
+              <input type="text" id="kb-search" class="search-input" placeholder="Buscar soluciones por código KB, síntoma, causa raíz o materiales..." style="max-width: 520px;">
+            </div>
+            <div class="kb-grid" id="kb-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VISTA 5: ELEMENTOS DE CONFIGURACIÓN (CMDB CON CÓDIGO DE BARRAS) -->
+      <!-- ============================================================== -->
+      <section id="view-cmdb" class="view-section" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Base de Datos de Gestión de Configuración (CMDB)</h2>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                Inventario relacional de activos TI y kits de materiales integrado con el etiquetado por código de barras de Electro Dunas.
+              </p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-new-ci">+ Registrar Activo CI</button>
+          </div>
+
+          <div class="card-body">
+            <div class="filter-toolbar" style="margin-bottom:16px;">
+              <input type="text" id="cmdb-search" class="search-input" placeholder="Escanear o buscar por Código de Barras (ej. 775019200011) o nombre del activo...">
+              <select id="cmdb-filter-tipo" class="select-filter">
+                <option value="">Todos los Tipos</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Software">Software</option>
+                <option value="Red">Red</option>
+                <option value="Material/Insumo">Material / Insumo</option>
+                <option value="Servicio">Servicio</option>
+              </select>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="table-cmdb">
+                <thead>
+                  <tr>
+                    <th>Código CI</th>
+                    <th>Cód. Barras</th>
+                    <th>Nombre del Activo</th>
+                    <th>Tipo</th>
+                    <th>Criticidad</th>
+                    <th>Ubicación</th>
+                    <th>Responsable</th>
+                    <th>Tickets</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-cmdb"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VISTA 6: GESTIÓN DE CAMBIOS (RFC Y COMITÉ CAB - RF12) -->
+      <!-- ============================================================== -->
+      <section id="view-rfc" class="view-section" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Gestión de Cambios (RFC) y Comité de Cambios Ligero (CAB)</h2>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                Control formal de cambios en ventana nocturna (23:00–04:00 h) con pruebas previas, aprobación CAB y plan de reversión.
+              </p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-new-rfc">+ Nueva Solicitud RFC</button>
+          </div>
+
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Código RFC</th>
+                    <th>Título y Justificación</th>
+                    <th>Activo CI</th>
+                    <th>Impacto / Riesgo</th>
+                    <th>Prioridad</th>
+                    <th>Estado CAB</th>
+                    <th>Plan de Reversión</th>
+                    <th>Acciones CAB</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-rfc"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VISTA 7: ADMINISTRACIÓN TI (USUARIOS, CATEGORÍAS, POLÍTICAS SLA) -->
+      <!-- ============================================================== -->
+      <section id="view-admin" class="view-section" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Administración TI y Gobierno del Servicio</h2>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                Administración exclusiva para Jefatura de TI: gestión de cuentas/accesos RBAC, categorías del catálogo y políticas SLA.
+              </p>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="admin-tabs">
+              <button type="button" class="admin-tab-btn active" data-admin-tab="admin-users">Usuarios y Accesos (RBAC)</button>
+              <button type="button" class="admin-tab-btn" data-admin-tab="admin-sla">Políticas de SLA (+24h Remoto)</button>
+              <button type="button" class="admin-tab-btn" data-admin-tab="admin-categories">Categorías de Servicio</button>
+            </div>
+
+            <!-- Sub-tab Usuarios -->
+            <div id="admin-users" class="admin-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-size:13px; color:var(--text-secondary);">Altas y revocaciones inmediatas de acceso (KPI 12 ≤ 4 horas).</span>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-open-new-user">+ Nuevo Usuario</button>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Usuario</th>
+                      <th>Nombre Completo</th>
+                      <th>Rol RBAC</th>
+                      <th>Grupo / Especialidad</th>
+                      <th>Sede</th>
+                      <th>Estado</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-admin-users"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sub-tab Políticas SLA -->
+            <div id="admin-sla" class="admin-panel" style="display:none;">
+              <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+                Ajuste los tiempos objetivo de respuesta, resolución y buffer geográfico para zonas alejadas (Nazca, Palpa, Huancavelica, Ayacucho).
+              </p>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Prioridad</th>
+                      <th>Tipo</th>
+                      <th>Respuesta (h)</th>
+                      <th>Resolución (h háb.)</th>
+                      <th>Buffer Remoto (+h)</th>
+                      <th>Descripción</th>
+                      <th>Guardar</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-admin-sla"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sub-tab Categorías -->
+            <div id="admin-categories" class="admin-panel" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-size:13px; color:var(--text-secondary);">Taxonomía oficial del Catálogo de Servicios TI de Electro Dunas.</span>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-open-new-cat">+ Nueva Categoría</button>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Nombre de Categoría</th>
+                      <th>Tipo Permitido</th>
+                      <th>Descripción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-admin-categories"></tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- MODAL: CREAR NUEVO TICKET (+ CHECKLIST OBLIGATORIO AT/BT RF08) -->
+<!-- ============================================================== -->
+<div class="modal-backdrop" id="modal-create-ticket" role="dialog" aria-modal="true" aria-labelledby="modal-create-title">
+  <div class="modal-box" style="max-width:740px;">
+    <div class="modal-header">
+      <h3 id="modal-create-title">Registrar Nuevo Ticket de Servicio TI (SPOC)</h3>
+      <button class="modal-close" id="modal-close-create" aria-label="Cerrar">&times;</button>
+    </div>
+    <form id="form-create-ticket">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="new-tipo">Tipo de Ticket *</label>
+            <select class="form-control" id="new-tipo" required>
+              <option value="INCIDENTE">Incidente (Falla o interrupción de servicio)</option>
+              <option value="SOLICITUD">Solicitud de Servicio (Material, corte, acceso o equipo)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-categoria">Categoría de Servicio *</label>
+            <select class="form-control" id="new-categoria" required></select>
+          </div>
+          <div class="form-group full-width">
+            <label for="new-titulo">Título Breve de la Incidencia / Solicitud *</label>
+            <input type="text" class="form-control" id="new-titulo" required minlength="5" placeholder="Ej: Mantenimiento de aisladores 22.9kV en alimentador Palpa">
+          </div>
+          <div class="form-group full-width">
+            <label for="new-descripcion">Descripción Detallada *</label>
+            <textarea class="form-control" id="new-descripcion" rows="3" required minlength="10" placeholder="Describa síntomas, ubicación exacta, circuito o usuarios afectados..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="new-impacto">Impacto en el Negocio *</label>
+            <select class="form-control" id="new-impacto" required>
+              <option value="Alto">Alto (Suministro a clientes, cobranza caída o múltiples áreas)</option>
+              <option value="Medio" selected>Medio (Afecta una agencia o cuadrilla específica)</option>
+              <option value="Bajo">Bajo (Afecta a un solo usuario o trámite programable)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-urgencia">Urgencia de Atención *</label>
+            <select class="form-control" id="new-urgencia" required>
+              <option value="Alta">Alta (Riesgo eléctrico inminente o paralización total)</option>
+              <option value="Media" selected>Media (Operación degradada con alternativa temporal)</option>
+              <option value="Baja">Baja (Atención programable)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-sede">Sede / Zona Geográfica *</label>
+            <select class="form-control" id="new-sede" required>
+              <option value="Sede Central Ica">Sede Central Ica (Zona Cercana)</option>
+              <option value="Chincha">Agencia Chincha (Zona Cercana)</option>
+              <option value="Pisco">Agencia Pisco (Zona Cercana)</option>
+              <option value="Nazca">Agencia Nazca (Zona Alejada: +24h buffer SLA)</option>
+              <option value="Palpa">Agencia Palpa (Zona Alejada: +24h buffer SLA)</option>
+              <option value="Huancavelica">Sede Huancavelica (Zona Alejada: +24h buffer SLA)</option>
+              <option value="Ayacucho">Sede Ayacucho (Zona Alejada: +24h buffer SLA)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-ci">Elemento de Configuración CMDB (Código de Barras)</label>
+            <select class="form-control" id="new-ci">
+              <option value="">-- Sin activo específico asignado --</option>
+            </select>
+          </div>
+
+          <!-- CHECKLIST OBLIGATORIO DE MATERIALES AT/BT (RF08 - REEMPLAZO WORD) -->
+          <div class="form-group full-width" id="checklist-rf08-wrapper">
+            <div class="checklist-rf08-box">
+              <div class="checklist-rf08-header">
+                <div>
+                  <strong style="color:#92400E; font-size:13px;">⚡ RF08 · Checklist Obligatorio de Materiales AT/BT (Reemplazo Reporte Word)</strong>
+                  <div style="font-size:11px; color:#78350F;">Verifique los 6 ítems del protocolo KB-RED-001 antes de autorizar despacho a campo.</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <select id="rf08-tension" class="form-control" style="width:auto; padding:4px 8px; font-size:12px;">
+                    <option value="AT">Alta Tensión (AT)</option>
+                    <option value="BT">Baja Tensión (BT)</option>
+                  </select>
+                  <span id="rf08-counter" class="badge badge-p2">0 / 6</span>
+                </div>
+              </div>
+              <div class="checklist-rf08-items" id="rf08-items-container">
+                <label class="checklist-rf08-item"><input type="checkbox" class="rf08-check" value="EPP dieléctrico clase 3 y pértiga verificados"> <span>EPP dieléctrico clase 3 y pértiga verificados</span></label>
+                <label class="checklist-rf08-item"><input type="checkbox" class="rf08-check" value="Aisladores poliméricos 22.9kV/60kV (3 uds) embarcados"> <span>Aisladores poliméricos 22.9kV/60kV (3 uds)</span></label>
+                <label class="checklist-rf08-item"><input type="checkbox" class="rf08-check" value="Conectores bimetálicos y grapas de anclaje (6 uds)"> <span>Conectores bimetálicos y grapas (6 uds)</span></label>
+                <label class="checklist-rf08-item"><input type="checkbox" class="rf08-check" value="Conductor AAAC de repuesto (50 m) y fusibles tipo K"> <span>Conductor AAAC (50 m) y fusibles tipo K</span></label>
+                <label class="checklist-rf08-item"><input type="checkbox" class="rf08-check" value="Validación previa de alcance y fotos del punto de falla"> <span>Validación previa y fotos del punto de falla</span></label>
+                <label class="checklist-rf08-item"><input type="checkbox" class="rf08-check" value="Kit de Contingencia AT-01 completo en unidad móvil"> <span>Kit de Contingencia AT-01 en unidad móvil</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group full-width" style="background:#F1F5F9; padding:12px; border-radius:6px;">
+            <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:4px;">Cálculo Automático ITIL 4 (Matriz Impacto × Urgencia + Buffer Geográfico):</div>
+            <div style="font-size:13px;" id="preview-prioridad-box">
+              Prioridad estimada: <strong>P2 - Alta</strong> | SLA Resolución objetivo: <strong>16 horas hábiles</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-create">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-create">Registrar Ticket</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- MODAL: DETALLE INTEGRAL DE TICKET (SLA, RF08, ACCIONES, BITÁCORA) -->
+<!-- ============================================================== -->
+<div class="modal-backdrop" id="modal-detail-ticket" role="dialog" aria-modal="true" aria-labelledby="dt-codigo-titulo">
+  <div class="modal-box" style="max-width: 860px;">
+    <div class="modal-header">
+      <div>
+        <h3 id="dt-codigo-titulo">INC-2026-0001</h3>
+        <span style="font-size:11px; opacity:0.85;" id="dt-tipo-sede">Incidente · Sede Palpa</span>
+      </div>
+      <button class="modal-close" id="modal-close-detail" aria-label="Cerrar">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Barra SLA y Semáforo -->
+      <div style="background: #F8FAFC; border:1px solid var(--border-color); border-radius:8px; padding:14px 16px; margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div>
+            <span style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">ESTADO:</span>
+            <span class="status-pill" id="dt-badge-estado" style="margin-left:8px;">En Proceso</span>
+          </div>
+          <div>
+            <span style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">PRIORIDAD:</span>
+            <span id="dt-badge-prioridad" class="badge badge-p1" style="margin-left:8px;">P1</span>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+          <span>Temporizador de SLA de Resolución:</span>
+          <strong id="dt-sla-text">Dentro del SLA</strong>
+        </div>
+        <div style="width:100%; height:9px; background:#E2E8F0; border-radius:5px; overflow:hidden;">
+          <div id="dt-sla-bar" style="width:35%; height:100%; background:var(--success); transition:all 0.3s;"></div>
+        </div>
+        <div id="dt-sla-pause-notice" style="display:none; font-size:11px; color:#854D0E; font-weight:700; margin-top:6px;">
+          ⏸ SLA PAUSADO TEMPORALMENTE: El temporizador permanece congelado mientras el ticket está en espera autorizada.
+        </div>
+      </div>
+
+      <!-- Tarjeta Checklist RF08 Verificado (cuando aplica) -->
+      <div id="dt-checklist-box" class="checklist-rf08-verified-card" style="display:none;"></div>
+
+      <!-- Datos del Ticket -->
+      <div style="margin-bottom: 16px;">
+        <h4 style="font-size:15px; color:var(--primary); margin-bottom:4px;" id="dt-titulo">Título</h4>
+        <p style="font-size:13px; color:#334155; line-height:1.55;" id="dt-descripcion">Descripción...</p>
+        <div id="dt-solution-box" style="display:none; margin-top:10px; background:#ECFDF5; border:1px solid #A7F3D0; border-radius:6px; padding:10px 12px; font-size:12px;"></div>
+      </div>
+
+      <div class="form-grid" style="font-size:12px; border-top:1px solid var(--border-color); padding-top:12px; margin-bottom:16px;">
+        <div><strong>Solicitante:</strong> <span id="dt-solicitante">--</span></div>
+        <div><strong>Técnico Asignado:</strong> <span id="dt-asignado">--</span></div>
+        <div><strong>Elemento CMDB:</strong> <span id="dt-ci">--</span></div>
+        <div><strong>Nivel de Escalamiento:</strong> <span id="dt-nivel">N1</span></div>
+        <div><strong>Fecha Reporte:</strong> <span id="dt-fecha-creacion">--</span></div>
+        <div><strong>Límite Resolución SLA:</strong> <span id="dt-fecha-limite">--</span></div>
+      </div>
+
+      <!-- Acciones Operativas ITIL -->
+      <div style="background:#F8FAFC; border:1px solid var(--border-color); padding:12px 14px; border-radius:8px; margin-bottom:18px;" id="dt-actions-panel">
+        <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:8px;">Acciones Operativas ITIL Disponibles:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;" id="dt-actions-container">
+          <button class="btn btn-secondary btn-sm" id="btn-action-assign">Asignar Técnico</button>
+          <button class="btn btn-secondary btn-sm" id="btn-action-pause-user">Pausar (Espera Usuario)</button>
+          <button class="btn btn-secondary btn-sm" id="btn-action-pause-material">Pausar (Espera Materiales)</button>
+          <button class="btn btn-secondary btn-sm" id="btn-action-resume">Reanudar Atención</button>
+          <button class="btn btn-accent btn-sm" id="btn-action-escalate">Escalar Caso (N2/N3)</button>
+          <button class="btn btn-primary btn-sm" id="btn-action-resolve">Registrar Solución</button>
+          <button class="btn btn-primary btn-sm" id="btn-action-close">Validar y Calificar (CSAT)</button>
+        </div>
+      </div>
+
+      <!-- Bitácora Inmutable -->
+      <div>
+        <h4 style="font-size:14px; color:var(--primary); margin-bottom:10px;">Trazabilidad y Bitácora Inmutable (Auditoría ITIL)</h4>
+        <div class="timeline" id="dt-timeline"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btn-close-detail">Cerrar Detalle</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ASIGNAR TÉCNICO (RF04) -->
+<div class="modal-backdrop" id="modal-assign" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Asignar Técnico Responsable (RF04)</h3>
+      <button class="modal-close" data-close-modal="modal-assign">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="modal-assign-user">Seleccione Especialista / Agente TI *</label>
+        <select class="form-control" id="modal-assign-user">
+          <option value="2">Valeria Ríos Cárdenas · Service Desk N1</option>
+          <option value="3">Jorge Peña Salazar · N2 Redes y Telecom</option>
+          <option value="4">Miguel Huamán Quispe · N2 Atención de Fallas</option>
+          <option value="5">Elena Soto Armas · N2 Seguridad TI</option>
+          <option value="6">Soporte Consultoría Comercial · Proveedor N3</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-close-modal="modal-assign">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-assign">Confirmar Asignación</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CAMBIO DE ESTADO Y PAUSA SLA -->
+<div class="modal-backdrop" id="modal-status" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width: 520px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Actualizar Estado y Control de SLA</h3>
+      <button class="modal-close" id="btn-close-modal-status">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">
+        Al seleccionar un estado de espera autorizado, el cronómetro de SLA se congela automáticamente según la política ITIL 4.
+      </p>
+      <div class="form-group">
+        <label class="form-label" for="modal-status-select">Nuevo Estado *</label>
+        <select class="form-control" id="modal-status-select">
+          <option value="En Proceso">En Proceso (Atención activa / Reanudación)</option>
+          <option value="En Espera de Materiales">En Espera de Materiales (Pausa logística)</option>
+          <option value="En Espera de Usuario">En Espera de Usuario (Pausa validación)</option>
+          <option value="Cancelado">Cancelado (Anulación justificada)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="modal-status-comment">Motivo / Justificación Técnica *</label>
+        <textarea class="form-control" id="modal-status-comment" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btn-cancel-status">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-status">Guardar Cambio</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ESCALAMIENTO MULTINIVEL -->
+<div class="modal-backdrop" id="modal-escalate" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width: 560px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Escalamiento Técnico Multinivel (N1 → N2 → N3)</h3>
+      <button class="modal-close" id="btn-close-modal-escalate">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="modal-escalate-level">Nivel de Escalamiento *</label>
+        <select class="form-control" id="modal-escalate-level">
+          <option value="Nivel 2 - Especialista Técnico">Nivel 2 · Especialista Interno (Redes, Atención de Fallas, Seguridad)</option>
+          <option value="Nivel 3 - Proveedor Externo">Nivel 3 · Proveedor Externo (Sistema Comercial, Contable, Enlace WAN)</option>
+        </select>
+      </div>
+      <div class="form-group" id="group-escalate-specialist">
+        <label class="form-label" for="modal-escalate-specialist">Especialista N2 Asignado</label>
+        <select class="form-control" id="modal-escalate-specialist">
+          <option value="3">Jorge Peña Salazar · Especialista Redes</option>
+          <option value="4">Miguel Huamán Quispe · Especialista Atención de Fallas</option>
+          <option value="5">Elena Soto Armas · Especialista Seguridad TI</option>
+        </select>
+      </div>
+      <div class="form-group" id="group-escalate-provider" style="display:none;">
+        <label class="form-label" for="modal-escalate-provider">Proveedor Externo N3 *</label>
+        <input type="text" class="form-control" id="modal-escalate-provider" value="Operador Telecomunicaciones WAN (N3)">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="modal-escalate-reason">Justificación Técnica *</label>
+        <textarea class="form-control" id="modal-escalate-reason" rows="3">Supera el alcance N1 o umbral de SLA; requiere intervención especializada.</textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btn-cancel-escalate">Cancelar</button>
+      <button type="button" class="btn btn-accent" id="btn-confirm-escalate">Confirmar Escalamiento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RESOLUCIÓN TÉCNICA -->
+<div class="modal-backdrop" id="modal-resolve" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width: 580px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Registrar Solución Técnica (RF06)</h3>
+      <button class="modal-close" id="btn-close-modal-resolve">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="modal-resolve-solution">Solución Técnica Aplicada *</label>
+        <textarea class="form-control" id="modal-resolve-solution" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="modal-resolve-material">Material Real Utilizado (Opcional · Retroalimentación KPI 6)</label>
+        <input type="text" class="form-control" id="modal-resolve-material" placeholder="Ej: 2 aisladores poliméricos 22.9kV + 4 conectores bimetálicos">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="modal-resolve-kb">Artículo KEDB Vinculado (Opcional)</label>
+        <select class="form-control" id="modal-resolve-kb">
+          <option value="">-- Sin vincular a KB --</option>
+          <option value="1">KB-RED-001 · Protocolo y Checklist de Materiales AT/BT</option>
+          <option value="2">KB-COB-001 · Sincronización y Bloqueo de Recibos de Luz</option>
+          <option value="3">KB-CAMPO-001 · Modo Offline App Móvil de Cuadrillas</option>
+          <option value="4">KB-ACC-001 · Restablecimiento Seguro de Contraseña</option>
+          <option value="5">KB-CORTE-001 · Solicitud Digital de Corte Programado</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btn-cancel-resolve">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-resolve">Marcar como Resuelto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CIERRE Y ENCUESTA CSAT -->
+<div class="modal-backdrop" id="modal-close" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width: 500px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Validación de Servicio y Encuesta CSAT (RF14)</h3>
+      <button class="modal-close" id="btn-close-modal-close">&times;</button>
+    </div>
+    <div class="modal-body" style="text-align: center;">
+      <p style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;">
+        Califique la atención recibida por el Service Desk / Área de TI de Electro Dunas:
+      </p>
+      <div class="star-rating" id="csat-star-container" role="radiogroup">
+        <span class="star selected" data-value="1">★</span>
+        <span class="star selected" data-value="2">★</span>
+        <span class="star selected" data-value="3">★</span>
+        <span class="star selected" data-value="4">★</span>
+        <span class="star selected" data-value="5">★</span>
+      </div>
+      <div class="csat-label" id="csat-rating-label">5/5 · Excelente servicio técnico</div>
+      <div class="form-group" style="text-align: left; margin-top:14px;">
+        <label class="form-label" for="modal-close-feedback">Comentarios del Solicitante</label>
+        <textarea class="form-control" id="modal-close-feedback" rows="3">Servicio oportuno y solución técnica efectiva.</textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btn-cancel-close">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-close">Cerrar Ticket Definitivamente</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: INICIO DE SESIÓN REAL (PBKDF2 + HMAC-SHA256) -->
+<div class="modal-backdrop" id="modal-login" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Autenticación Corporativa (PBKDF2 / HMAC)</h3>
+      <button class="modal-close" data-close-modal="modal-login">&times;</button>
+    </div>
+    <form id="form-login">
+      <div class="modal-body">
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+          Credenciales de prueba: <code>admin.ti</code>, <code>valeria.n1</code>, <code>jorge.n2redes</code>, <code>cuadrilla.palpa</code> · Clave: <code>Password123!</code>
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="login-username">Usuario *</label>
+          <input type="text" class="form-control" id="login-username" value="admin.ti" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Contraseña *</label>
+          <input type="password" class="form-control" id="login-password" value="Password123!" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-login">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Iniciar Sesión Segura</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NUEVO ARTÍCULO KB -->
+<div class="modal-backdrop" id="modal-new-kb" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Publicar Artículo en Base de Conocimiento (KEDB)</h3>
+      <button class="modal-close" data-close-modal="modal-new-kb">&times;</button>
+    </div>
+    <form id="form-new-kb">
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Título del Procedimiento *</label><input type="text" class="form-control" id="kb-new-titulo" required></div>
+        <div class="form-group"><label class="form-label">Síntoma Frecuente *</label><input type="text" class="form-control" id="kb-new-sintomas" required></div>
+        <div class="form-group"><label class="form-label">Causa Raíz Identificada *</label><input type="text" class="form-control" id="kb-new-causa" required></div>
+        <div class="form-group"><label class="form-label">Checklist de Materiales Sugerido (Opcional)</label><input type="text" class="form-control" id="kb-new-materiales"></div>
+        <div class="form-group"><label class="form-label">Solución Paso a Paso *</label><textarea class="form-control" id="kb-new-solucion" rows="4" required></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-new-kb">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Publicar Artículo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NUEVO PROBLEMA RCA (5 PORQUÉS + ISHIKAWA) -->
+<div class="modal-backdrop" id="modal-new-problem" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:640px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Registrar Problema y Análisis de Causa Raíz (RF11)</h3>
+      <button class="modal-close" data-close-modal="modal-new-problem">&times;</button>
+    </div>
+    <form id="form-new-problem">
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Título del Problema Recurrente *</label><input type="text" class="form-control" id="prb-titulo" required></div>
+        <div class="form-group"><label class="form-label">Descripción de Recurrencia *</label><textarea class="form-control" id="prb-descripcion" rows="2" required></textarea></div>
+        <div class="form-group"><label class="form-label">Análisis de los 5 Porqués (uno por línea) *</label><textarea class="form-control" id="prb-porques" rows="4" required placeholder="1. ¿Por qué...?&#10;2. ¿Por qué...?&#10;3. Causa raíz..."></textarea></div>
+        <div class="form-group"><label class="form-label">Factores Ishikawa (6M) *</label><input type="text" class="form-control" id="prb-ishikawa" required placeholder="Método / Material / Mano de obra / Máquina / Medio ambiente / Medición"></div>
+        <div class="form-group"><label class="form-label">Error Conocido / Workaround (KEDB)</label><input type="text" class="form-control" id="prb-workaround"></div>
+        <div class="form-group"><label class="form-label">Acción Definitiva</label><input type="text" class="form-control" id="prb-accion"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-new-problem">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Registrar Problema RCA</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NUEVO ACTIVO CMDB -->
+<div class="modal-backdrop" id="modal-new-ci" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Registrar Elemento de Configuración (CMDB)</h3>
+      <button class="modal-close" data-close-modal="modal-new-ci">&times;</button>
+    </div>
+    <form id="form-new-ci">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Código CI *</label><input type="text" class="form-control" id="ci-new-codigo" placeholder="CI-HW-PC205" required></div>
+          <div class="form-group"><label class="form-label">Código de Barras</label><input type="text" class="form-control" id="ci-new-barras" placeholder="775019209901"></div>
+          <div class="form-group full-width"><label class="form-label">Nombre del Activo *</label><input type="text" class="form-control" id="ci-new-nombre" required></div>
+          <div class="form-group"><label class="form-label">Tipo *</label>
+            <select class="form-control" id="ci-new-tipo">
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Red">Red</option>
+              <option value="Material/Insumo">Material/Insumo</option>
+              <option value="Servicio">Servicio</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Criticidad *</label>
+            <select class="form-control" id="ci-new-criticidad"><option value="Alta">Alta</option><option value="Media" selected>Media</option><option value="Baja">Baja</option></select>
+          </div>
+          <div class="form-group full-width"><label class="form-label">Ubicación / Sede *</label><input type="text" class="form-control" id="ci-new-ubicacion" placeholder="Agencia Nazca / Data Center Ica" required></div>
+          <div class="form-group full-width"><label class="form-label">Descripción</label><input type="text" class="form-control" id="ci-new-desc"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-new-ci">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar Activo en CMDB</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NUEVA SOLICITUD RFC -->
+<div class="modal-backdrop" id="modal-new-rfc" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Nueva Solicitud de Cambio — RFC (Ventana Nocturna)</h3>
+      <button class="modal-close" data-close-modal="modal-new-rfc">&times;</button>
+    </div>
+    <form id="form-new-rfc">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group full-width"><label class="form-label">Título del Cambio *</label><input type="text" class="form-control" id="rfc-new-titulo" required></div>
+          <div class="form-group full-width"><label class="form-label">Descripción Técnica *</label><textarea class="form-control" id="rfc-new-desc" rows="2" required></textarea></div>
+          <div class="form-group full-width"><label class="form-label">Justificación de Negocio *</label><input type="text" class="form-control" id="rfc-new-just" required></div>
+          <div class="form-group"><label class="form-label">Impacto</label><select class="form-control" id="rfc-new-impacto"><option value="Alto">Alto</option><option value="Medio" selected>Medio</option><option value="Bajo">Bajo</option></select></div>
+          <div class="form-group"><label class="form-label">Riesgo</label><select class="form-control" id="rfc-new-riesgo"><option value="Alto">Alto</option><option value="Medio" selected>Medio</option><option value="Bajo">Bajo</option></select></div>
+          <div class="form-group full-width"><label class="form-label">Plan de Implementación (Pruebas y Ventana Nocturna) *</label><textarea class="form-control" id="rfc-new-impl" rows="2" required>1. Pruebas en pre-producción. 2. Respaldo completo a las 23:00 h. 3. Despliegue nocturno (23:30–02:00 h).</textarea></div>
+          <div class="form-group full-width"><label class="form-label">Plan de Reversión (Rollback) *</label><textarea class="form-control" id="rfc-new-rev" rows="2" required>Restauración inmediata del snapshot y backup SQL previo en menos de 25 minutos.</textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-new-rfc">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Enviar RFC al Comité CAB</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NUEVO USUARIO (ADMIN TI) -->
+<div class="modal-backdrop" id="modal-new-user" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Crear Cuenta de Usuario (RBAC)</h3>
+      <button class="modal-close" data-close-modal="modal-new-user">&times;</button>
+    </div>
+    <form id="form-new-user">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Username *</label><input type="text" class="form-control" id="usr-username" required></div>
+          <div class="form-group"><label class="form-label">Rol RBAC *</label>
+            <select class="form-control" id="usr-rol">
+              <option value="usuario">Usuario Final / Cuadrilla</option>
+              <option value="agente_n1">Service Desk / Soporte N1</option>
+              <option value="especialista_n2">Especialista Técnico N2</option>
+              <option value="proveedor_n3">Proveedor Externo N3</option>
+              <option value="admin">Administrador TI</option>
+            </select>
+          </div>
+          <div class="form-group full-width"><label class="form-label">Nombre Completo *</label><input type="text" class="form-control" id="usr-nombre" required></div>
+          <div class="form-group full-width"><label class="form-label">Correo Corporativo *</label><input type="email" class="form-control" id="usr-email" required></div>
+          <div class="form-group"><label class="form-label">Especialidad / Área</label><input type="text" class="form-control" id="usr-grupo" value="Operaciones"></div>
+          <div class="form-group"><label class="form-label">Sede</label><input type="text" class="form-control" id="usr-sede" value="Sede Central Ica"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-new-user">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Crear Usuario</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: NUEVA CATEGORÍA (ADMIN TI) -->
+<div class="modal-backdrop" id="modal-new-cat" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Agregar Categoría al Catálogo</h3>
+      <button class="modal-close" data-close-modal="modal-new-cat">&times;</button>
+    </div>
+    <form id="form-new-cat">
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Código *</label><input type="text" class="form-control" id="cat-codigo" placeholder="CAT-SCADA-01" required></div>
+        <div class="form-group"><label class="form-label">Nombre *</label><input type="text" class="form-control" id="cat-nombre" required></div>
+        <div class="form-group"><label class="form-label">Tipo *</label>
+          <select class="form-control" id="cat-tipo"><option value="AMBOS">AMBOS</option><option value="INCIDENTE">INCIDENTE</option><option value="SOLICITUD">SOLICITUD</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Descripción</label><input type="text" class="form-control" id="cat-desc"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-new-cat">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar Categoría</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- SCRIPTS MODULARES FRONTEND (CLEAN ARCHITECTURE) -->
+<script src="js/api-client.js"></script>
+<script src="js/views/dashboard.view.js"></script>
+<script src="js/views/tickets.view.js"></script>
+<script src="js/views/kb.view.js"></script>
+<script src="js/views/cmdb-rfc.view.js"></script>
+<script src="js/views/problems-admin.view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "electrodesk-itsm",
+  "version": "1.0.0",
+  "description": "Sistema de Gestión de Servicios TI - Electro Dunas S.A.A. (ITIL 4)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node database/seed.js",
+    "test": "node test/backend_suite.test.js"
+  },
+  "keywords": [
+    "itil4",
+    "itsm",
+    "servicedesk",
+    "incident-management",
+    "sla",
+    "cmdb",
+    "electrodunas"
+  ],
+  "author": "Equipo de Proyecto UTP - Gestión de Servicios TI",
+  "license": "ISC"
+}
